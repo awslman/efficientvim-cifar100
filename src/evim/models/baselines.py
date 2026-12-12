@@ -80,8 +80,12 @@ class MobileNetV3SmallCIFAR(nn.Module):
     def __init__(self, num_classes=100, width=1.0):
         if timm is None:  # pragma: no cover
             raise ImportError("timm is required for MobileNetV3SmallCIFAR")
-        name = "mobilenetv3_small_100" if width == 1.0 else "mobilenetv3_small_125"
-        self.net = timm.create_model(name, pretrained=False, num_classes=num_classes)
+        names = {1.0: "mobilenetv3_small_100", 1.25: "mobilenetv3_small_125"}
+        if width not in names:
+            raise ValueError(f"unsupported width: {width}")
+        self.net = timm.create_model(
+            names[width], pretrained=False, num_classes=num_classes
+        )
         self.net.conv_stem.stride = (1, 1)
 
     def forward(self, x):
