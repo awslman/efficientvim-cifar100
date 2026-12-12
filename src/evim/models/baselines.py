@@ -92,6 +92,22 @@ class MobileNetV3SmallCIFAR(nn.Module):
         return self.net(x)
 
 
+class MobileNetV3LargeCIFAR(nn.Module):
+    """MobileNetV3-Large 的 CIFAR 版（约 4.3M 参数，等容量对照）。"""
+
+    def __init__(self, num_classes=100):
+        super().__init__()
+        if timm is None:  # pragma: no cover
+            raise ImportError("timm is required for MobileNetV3LargeCIFAR")
+        self.net = timm.create_model(
+            "mobilenetv3_large_100", pretrained=False, num_classes=num_classes
+        )
+        self.net.conv_stem.stride = (1, 1)
+
+    def forward(self, x):
+        return self.net(x)
+
+
 def build_model(name, num_classes=100, **kwargs):
     """按名称构建模型。
 
@@ -120,6 +136,7 @@ def build_model(name, num_classes=100, **kwargs):
         "efficientvim_m4": EfficientViM_M4,
         "resnet18_cifar": ResNet18CIFAR,
         "mobilenetv3_small_cifar": MobileNetV3SmallCIFAR,
+        "mobilenetv3_large_cifar": MobileNetV3LargeCIFAR,
     }
     if name not in registry:
         raise ValueError(f"unknown model: {name}")

@@ -17,6 +17,7 @@ def _params_m(model):
         ("efficientvim_m1", {"stem_strides": (2, 2)}, (2, 100)),
         ("resnet18_cifar", {}, (2, 100)),
         ("mobilenetv3_small_cifar", {}, (2, 100)),
+        ("mobilenetv3_large_cifar", {}, (2, 100)),
         ("resnet18_cifar", {"width": 0.65}, (2, 100)),
     ],
 )

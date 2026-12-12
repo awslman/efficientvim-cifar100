@@ -31,7 +31,7 @@
 ## 4. 实验矩阵
 
 - E1 ResNet-18 ×3；E2 MobileNetV3 ×3；E3 EfficientViM ×3
-- E4 ResNet-18 w≈0.65 ×3（等参数量对照）；E5 MobileNetV3 加宽对照已取消（timm 1.0.9 无 small_125 变体）
+- E4 ResNet-18 w≈0.65 ×3（等参数量对照）；E5 MobileNetV3-Large-100 ×3（≈4.33M，等容量对照，主矩阵跑完后补跑）
 - A1 HSM 消融 ×3
 - C1 效率表（batch 1/8/32/128，FP32/AMP，预热 100）；C2 逐类准确率与混淆矩阵
 

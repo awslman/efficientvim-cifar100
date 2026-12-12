@@ -13,6 +13,8 @@ EXPERIMENTS = [
     ("configs/cifar100_efficientvim_m1.yaml", [0, 1, 2]),
     ("configs/cifar100_resnet18_w65.yaml", [0, 1, 2]),
     ("configs/cifar100_evim_ablate_hsm.yaml", [0, 1, 2]),
+    # E5：等容量对照（MobileNetV3-Large ≈ 4.33M），主矩阵跑完后自动补跑
+    ("configs/cifar100_mobilenetv3_large.yaml", [0, 1, 2]),
 ]
 
 
