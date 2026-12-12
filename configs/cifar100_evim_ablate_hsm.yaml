@@ -1,0 +1,17 @@
+model: efficientvim_m1
+ablate_hsm: true
+stem_strides: [2, 2]
+num_classes: 100
+data_root: data/raw
+split_file: data/splits/cifar100_seed0.json
+stats_file: data/splits/cifar100_stats.json
+epochs: 100
+batch_size: 128
+num_workers: 0
+lr: 0.001
+weight_decay: 0.05
+warmup_epochs: 5
+label_smoothing: 0.1
+amp: true
+seed: 0
+output_dir: results/raw/evim_m1_ablate_hsm

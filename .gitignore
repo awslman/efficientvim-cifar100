@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# 数据与结果（不入库）
+data/raw/
+results/raw/
+results/checkpoints/
+*.pth
+*.pt
+
+# 环境
+requirements-lock-versions.txt.bak
+.env
