@@ -12,7 +12,6 @@ EXPERIMENTS = [
     ("configs/cifar100_mobilenetv3.yaml", [0, 1, 2]),
     ("configs/cifar100_efficientvim_m1.yaml", [0, 1, 2]),
     ("configs/cifar100_resnet18_w65.yaml", [0, 1, 2]),
-    ("configs/cifar100_mobilenetv3_w125.yaml", [0, 1, 2]),
     ("configs/cifar100_evim_ablate_hsm.yaml", [0, 1, 2]),
 ]
 

@@ -78,13 +78,13 @@ class MobileNetV3SmallCIFAR(nn.Module):
     """MobileNetV3-Small 的 CIFAR 版：timm 主干 + stem stride=1。"""
 
     def __init__(self, num_classes=100, width=1.0):
+        super().__init__()
         if timm is None:  # pragma: no cover
             raise ImportError("timm is required for MobileNetV3SmallCIFAR")
-        names = {1.0: "mobilenetv3_small_100", 1.25: "mobilenetv3_small_125"}
-        if width not in names:
-            raise ValueError(f"unsupported width: {width}")
+        if width != 1.0:
+            raise ValueError("MobileNetV3-Small 仅支持 width=1.0（timm 无 small_125）")
         self.net = timm.create_model(
-            names[width], pretrained=False, num_classes=num_classes
+            "mobilenetv3_small_100", pretrained=False, num_classes=num_classes
         )
         self.net.conv_stem.stride = (1, 1)
 
