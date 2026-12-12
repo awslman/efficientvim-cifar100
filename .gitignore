@@ -1,5 +1,6 @@
 # Python
 __pycache__/
+pytest-cache-files-*/
 *.py[cod]
 *.egg-info/
 .venv/

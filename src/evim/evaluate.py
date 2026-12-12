@@ -92,7 +92,7 @@ def main(argv=None):
     model = build_model(
         config["model"], num_classes=int(config["num_classes"]), **model_kwargs
     ).to(device)
-    state = torch.load(checkpoint_path, map_location=device)
+    state = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model.load_state_dict(state["model"])
 
     criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])

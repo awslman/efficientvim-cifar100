@@ -1,4 +1,7 @@
-"""CIFAR-100 数据加载与固定划分。"""
+"""CIFAR-100 数据加载与固定划分。
+
+优先从 data/raw/cifar-100-python.tar.gz 直接读入内存（Windows 解压受限时可用）。
+"""
 
 import json
 from pathlib import Path
@@ -6,6 +9,8 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets, transforms
+
+from evim.cifar_tar import CIFAR100Tar, CIFAR100TarDataset
 
 
 def load_split(split_path):
@@ -78,11 +83,31 @@ def build_transforms(mean, std):
     return train_tf, eval_tf
 
 
+def _build_base(root):
+    """构建 train/test 基础数据集。
+
+    Args:
+        root: 数据根目录（data/raw）。
+
+    Returns:
+        (train_dataset, test_dataset)。
+    """
+    tar_path = Path(root) / "cifar-100-python.tar.gz"
+    if tar_path.exists():
+        base = CIFAR100Tar(tar_path)
+        return CIFAR100TarDataset(base.train[b"data"], base.train[b"fine_labels"]), (
+            CIFAR100TarDataset(base.test[b"data"], base.test[b"fine_labels"])
+        )
+    train_full = datasets.CIFAR100(root, train=True, download=False)
+    test_full = datasets.CIFAR100(root, train=False, download=False)
+    return train_full, test_full
+
+
 def build_datasets(root, split_path, stats_path):
     """构建 train/val/test 数据集。
 
     Args:
-        root: CIFAR-100 原始数据目录。
+        root: CIFAR-100 数据根目录。
         split_path: 划分文件路径。
         stats_path: 归一化统计量路径。
 
@@ -92,20 +117,14 @@ def build_datasets(root, split_path, stats_path):
     split = load_split(split_path)
     mean, std = load_stats(stats_path)
     train_tf, eval_tf = build_transforms(mean, std)
-    train_full = datasets.CIFAR100(root, train=True, download=False)
-    test_full = datasets.CIFAR100(root, train=False, download=False)
-    train_ds = IndexedDataset(train_full, split["train"], train_tf)
-    val_ds = IndexedDataset(train_full, split["val"], eval_tf)
-    test_ds = IndexedDataset(test_full, split["test"], eval_tf)
+    train_base, test_base = _build_base(root)
+    train_ds = IndexedDataset(train_base, split["train"], train_tf)
+    val_ds = IndexedDataset(train_base, split["val"], eval_tf)
+    test_ds = IndexedDataset(test_base, split["test"], eval_tf)
     return train_ds, val_ds, test_ds
 
 
-def build_loaders(
-    datasets_,
-    batch_size,
-    num_workers=2,
-    pin_memory=None,
-):
+def build_loaders(datasets_, batch_size, num_workers=2, pin_memory=None):
     """构建 DataLoader。
 
     Args:
@@ -120,7 +139,11 @@ def build_loaders(
     train_ds, val_ds, test_ds = datasets_
     if pin_memory is None:
         pin_memory = torch.cuda.is_available()
-    common = {"batch_size": batch_size, "num_workers": num_workers, "pin_memory": pin_memory}
+    common = {
+        "batch_size": batch_size,
+        "num_workers": num_workers,
+        "pin_memory": pin_memory,
+    }
     return (
         DataLoader(train_ds, shuffle=True, drop_last=True, **common),
         DataLoader(val_ds, shuffle=False, **common),

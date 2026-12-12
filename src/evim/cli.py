@@ -14,6 +14,7 @@ def main(argv=None):
     train_parser = subparsers.add_parser("train")
     train_parser.add_argument("--config", required=True)
     train_parser.add_argument("--seed", type=int, default=None)
+    train_parser.add_argument("--epochs", type=int, default=None)
     train_parser.add_argument("--output-dir", default=None)
 
     eval_parser = subparsers.add_parser("evaluate")
@@ -24,9 +25,12 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
     if args.command == "train":
-        train_module.main(args.__dict__ and ["--config", args.config] + (
-            ["--seed", str(args.seed)] if args.seed is not None else []
-        ) + (["--output-dir", args.output_dir] if args.output_dir else []))
+        train_module.main(
+            ["--config", args.config]
+            + (["--seed", str(args.seed)] if args.seed is not None else [])
+            + (["--epochs", str(args.epochs)] if args.epochs is not None else [])
+            + (["--output-dir", args.output_dir] if args.output_dir else [])
+        )
     else:
         evaluate_module.main(
             ["--config", args.config]

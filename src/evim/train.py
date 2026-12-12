@@ -251,11 +251,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--output-dir", default=None)
     args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.seed is not None:
         config["seed"] = args.seed
+    if args.epochs is not None:
+        config["epochs"] = args.epochs
     run_training(config, args.output_dir)
 
 

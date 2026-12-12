@@ -10,7 +10,8 @@ import random
 from pathlib import Path
 
 import numpy as np
-from torchvision import datasets
+
+from evim.cifar_tar import CIFAR100Tar
 
 
 def main():
@@ -24,19 +25,22 @@ def main():
     out_dir = Path("data/splits")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_full = datasets.CIFAR100(root, train=True, download=False)
-    test_full = datasets.CIFAR100(root, train=False, download=False)
-    targets = np.asarray(train_full.targets)
+    tar_path = root / "cifar-100-python.tar.gz"
+    if not tar_path.exists():
+        raise SystemExit(f"missing dataset: {tar_path}")
+    base = CIFAR100Tar(tar_path)
+    train_data = base.train[b"data"]
+    train_targets = np.asarray(base.train[b"fine_labels"])
+    n_test = len(base.test[b"fine_labels"])
 
     rng = random.Random(args.seed)
-    all_indices = list(range(len(targets)))
+    all_indices = list(range(len(train_targets)))
     rng.shuffle(all_indices)
     n_val = int(len(all_indices) * args.val_ratio)
     val_indices = sorted(all_indices[:n_val])
     train_indices = sorted(all_indices[n_val:])
 
-    # 类别均衡检查：val 每类至少 1 张
-    val_targets = targets[val_indices]
+    val_targets = train_targets[val_indices]
     assert set(np.unique(val_targets).tolist()) == set(range(100)), "val 未覆盖全部类别"
     assert not set(train_indices) & set(val_indices), "train/val 重叠"
 
@@ -44,21 +48,21 @@ def main():
         "seed": args.seed,
         "train": train_indices,
         "val": val_indices,
-        "test": list(range(len(test_full))),
+        "test": list(range(n_test)),
     }
     split_path = out_dir / f"cifar100_seed{args.seed}.json"
     with split_path.open("w", encoding="utf-8") as handle:
         json.dump(split, handle)
 
-    # 训练集归一化统计量
-    images = np.stack([np.asarray(train_full.data[i], dtype=np.float32) / 255.0 for i in train_indices[:5000]])
-    mean = images.mean(axis=(0, 1, 2)).tolist()
-    std = images.std(axis=(0, 1, 2)).tolist()
+    sample = train_data[train_indices[:5000]].astype(np.float32) / 255.0
+    pixels = sample.reshape(-1, 3)
+    mean = pixels.mean(axis=0).tolist()
+    std = pixels.std(axis=0).tolist()
     stats_path = out_dir / "cifar100_stats.json"
     with stats_path.open("w", encoding="utf-8") as handle:
         json.dump({"mean": mean, "std": std}, handle)
 
-    print(f"train={len(train_indices)} val={len(val_indices)} test={len(split['test'])}")
+    print(f"train={len(train_indices)} val={len(val_indices)} test={n_test}")
     print(f"split -> {split_path}")
     print(f"stats -> {stats_path}")
 
