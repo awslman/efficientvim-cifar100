@@ -12,6 +12,7 @@ env/
 data/raw/
 data/cifar-100-python/
 results/raw/
+results/*.log
 results/checkpoints/
 *.pth
 *.pt

@@ -6,7 +6,7 @@
 
 | 日期 | 实验 | 模型 | 种子 | commit | 命令 | 结果文件 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — | — |
+| 2026-12-12 | 全部 18 run（串行） | 6 组配置 × 3 种子 | 0/1/2 | 见 run_meta | `powershell -File scripts/train_all.ps1` | `results/raw/*/seed*/` | 前台窗口 `train_all.ps1`，日志 `results/run_all.log` |
 
 ## 测试集封存
 
