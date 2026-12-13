@@ -1,0 +1,458 @@
+{
+  "resnet18": {
+    "params_M": 11.22,
+    "flops_M": 1110.9,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 1.95,
+        "mean_ms": 2.04,
+        "std_ms": 0.33,
+        "img_per_s": 512.7
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 2.54,
+        "mean_ms": 2.67,
+        "std_ms": 0.52,
+        "img_per_s": 394.5
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 1.93,
+        "mean_ms": 2.04,
+        "std_ms": 0.24,
+        "img_per_s": 4154.2
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 2.72,
+        "mean_ms": 2.94,
+        "std_ms": 0.6,
+        "img_per_s": 2943.1
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 4.96,
+        "mean_ms": 4.95,
+        "std_ms": 0.29,
+        "img_per_s": 6449.6
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 3.45,
+        "mean_ms": 3.57,
+        "std_ms": 0.76,
+        "img_per_s": 9272.5
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 22.26,
+        "mean_ms": 22.18,
+        "std_ms": 0.59,
+        "img_per_s": 5749.5
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 11.95,
+        "mean_ms": 11.93,
+        "std_ms": 0.33,
+        "img_per_s": 10711.2
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 60.8,
+      "8": 62.8,
+      "32": 91.4,
+      "128": 213.1
+    }
+  },
+  "resnet18_w65": {
+    "params_M": 4.73,
+    "flops_M": 464.7,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 2.33,
+        "mean_ms": 2.52,
+        "std_ms": 0.62,
+        "img_per_s": 430.1
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 2.61,
+        "mean_ms": 2.79,
+        "std_ms": 0.67,
+        "img_per_s": 383.1
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 2.4,
+        "mean_ms": 2.43,
+        "std_ms": 0.14,
+        "img_per_s": 3334.1
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 3.03,
+        "mean_ms": 3.27,
+        "std_ms": 0.74,
+        "img_per_s": 2638.0
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 3.71,
+        "mean_ms": 3.67,
+        "std_ms": 0.38,
+        "img_per_s": 8615.4
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 3.01,
+        "mean_ms": 3.16,
+        "std_ms": 0.67,
+        "img_per_s": 10621.7
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 20.2,
+        "mean_ms": 20.4,
+        "std_ms": 0.79,
+        "img_per_s": 6336.1
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 8.21,
+        "mean_ms": 8.27,
+        "std_ms": 0.5,
+        "img_per_s": 15597.3
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 31.2,
+      "8": 33.9,
+      "32": 54.1,
+      "128": 226.3
+    }
+  },
+  "evim_m1": {
+    "params_M": 5.75,
+    "flops_M": 145.0,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 11.38,
+        "mean_ms": 11.97,
+        "std_ms": 2.31,
+        "img_per_s": 87.9
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 12.6,
+        "mean_ms": 13.68,
+        "std_ms": 2.87,
+        "img_per_s": 79.4
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 10.33,
+        "mean_ms": 10.97,
+        "std_ms": 2.26,
+        "img_per_s": 774.6
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 14.26,
+        "mean_ms": 14.81,
+        "std_ms": 3.06,
+        "img_per_s": 561.0
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 10.62,
+        "mean_ms": 10.81,
+        "std_ms": 1.32,
+        "img_per_s": 3012.5
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 13.09,
+        "mean_ms": 14.8,
+        "std_ms": 3.59,
+        "img_per_s": 2444.7
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 12.49,
+        "mean_ms": 13.59,
+        "std_ms": 2.56,
+        "img_per_s": 10246.9
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 15.5,
+        "mean_ms": 15.76,
+        "std_ms": 1.9,
+        "img_per_s": 8260.5
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 31.3,
+      "8": 34.3,
+      "32": 46.4,
+      "128": 96.7
+    }
+  },
+  "evim_m1_ablate_hsm": {
+    "params_M": 5.99,
+    "flops_M": 136.3,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 9.43,
+        "mean_ms": 10.09,
+        "std_ms": 1.83,
+        "img_per_s": 106.1
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 13.79,
+        "mean_ms": 15.41,
+        "std_ms": 3.87,
+        "img_per_s": 72.5
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 10.21,
+        "mean_ms": 10.97,
+        "std_ms": 2.37,
+        "img_per_s": 783.7
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 11.34,
+        "mean_ms": 12.18,
+        "std_ms": 1.99,
+        "img_per_s": 705.7
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 9.2,
+        "mean_ms": 9.72,
+        "std_ms": 1.79,
+        "img_per_s": 3477.5
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 11.64,
+        "mean_ms": 12.21,
+        "std_ms": 1.78,
+        "img_per_s": 2749.5
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 10.11,
+        "mean_ms": 10.59,
+        "std_ms": 1.46,
+        "img_per_s": 12665.6
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 12.55,
+        "mean_ms": 13.41,
+        "std_ms": 2.22,
+        "img_per_s": 10200.3
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 32.2,
+      "8": 35.5,
+      "32": 48.5,
+      "128": 101.6
+    }
+  },
+  "mobilenetv3": {
+    "params_M": 1.62,
+    "flops_M": 11.2,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 5.62,
+        "mean_ms": 6.16,
+        "std_ms": 1.4,
+        "img_per_s": 178.0
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 7.55,
+        "mean_ms": 7.94,
+        "std_ms": 1.15,
+        "img_per_s": 132.5
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 5.63,
+        "mean_ms": 6.0,
+        "std_ms": 1.02,
+        "img_per_s": 1421.2
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 7.34,
+        "mean_ms": 7.83,
+        "std_ms": 1.3,
+        "img_per_s": 1089.8
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 5.01,
+        "mean_ms": 5.61,
+        "std_ms": 1.21,
+        "img_per_s": 6387.0
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 6.98,
+        "mean_ms": 7.53,
+        "std_ms": 1.57,
+        "img_per_s": 4583.7
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 5.62,
+        "mean_ms": 5.78,
+        "std_ms": 0.84,
+        "img_per_s": 22784.7
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 6.01,
+        "mean_ms": 6.27,
+        "std_ms": 0.91,
+        "img_per_s": 21283.7
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 16.1,
+      "8": 16.9,
+      "32": 22.9,
+      "128": 44.5
+    }
+  },
+  "mobilenetv3_large": {
+    "params_M": 4.33,
+    "flops_M": 40.4,
+    "latency": [
+      {
+        "batch": 1,
+        "amp": false,
+        "median_ms": 5.03,
+        "mean_ms": 5.13,
+        "std_ms": 0.56,
+        "img_per_s": 198.7
+      },
+      {
+        "batch": 1,
+        "amp": true,
+        "median_ms": 6.89,
+        "mean_ms": 6.99,
+        "std_ms": 0.69,
+        "img_per_s": 145.2
+      },
+      {
+        "batch": 8,
+        "amp": false,
+        "median_ms": 5.43,
+        "mean_ms": 5.54,
+        "std_ms": 0.65,
+        "img_per_s": 1473.0
+      },
+      {
+        "batch": 8,
+        "amp": true,
+        "median_ms": 6.56,
+        "mean_ms": 6.77,
+        "std_ms": 0.64,
+        "img_per_s": 1218.7
+      },
+      {
+        "batch": 32,
+        "amp": false,
+        "median_ms": 5.98,
+        "mean_ms": 6.57,
+        "std_ms": 1.7,
+        "img_per_s": 5355.2
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 6.94,
+        "mean_ms": 7.93,
+        "std_ms": 2.33,
+        "img_per_s": 4612.4
+      },
+      {
+        "batch": 128,
+        "amp": false,
+        "median_ms": 7.11,
+        "mean_ms": 7.25,
+        "std_ms": 0.63,
+        "img_per_s": 18001.4
+      },
+      {
+        "batch": 128,
+        "amp": true,
+        "median_ms": 6.78,
+        "mean_ms": 6.95,
+        "std_ms": 0.73,
+        "img_per_s": 18877.1
+      }
+    ],
+    "peak_mem_MiB": {
+      "1": 25.8,
+      "8": 30.8,
+      "32": 45.5,
+      "128": 106.3
+    }
+  }
+}

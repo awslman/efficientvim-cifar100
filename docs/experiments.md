@@ -1,14 +1,27 @@
 # 实验记录
 
-> 每次运行追加一行；主表由 scripts/make_tables.py 生成，禁止手抄。
+> 主表与图由脚本生成（scripts/summary.py、make_plots.py），禁止手抄。
 
-## 运行记录
+## 训练运行（2026-12-12 ~ 2026-12-14）
 
-| 日期 | 实验 | 模型 | 种子 | commit | 命令 | 结果文件 | 备注 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 | 全部 18 run（串行） | 6 组配置 × 3 种子 | 0/1/2 | 见 run_meta | `powershell -File scripts/train_all.ps1` | `results/raw/*/seed*/` | 前台窗口 `train_all.ps1`，日志 `results/run_all.log` |
+| 组 | 配置 | 种子 | 训练 commit | 产物 |
+| --- | --- | --- | --- | --- |
+| E1 | cifar100_resnet18 | 0/1/2 | 2e26d18 | results/raw/resnet18/seed* |
+| E2 | cifar100_mobilenetv3 | 0/1/2 | e0812d6 | results/raw/mobilenetv3/seed* |
+| E3 | cifar100_efficientvim_m1 | 0/1/2 | e0812d6 | results/raw/evim_m1/seed* |
+| E4 | cifar100_resnet18_w65 | 0/1/2 | e0812d6 | results/raw/resnet18_w65/seed* |
+| E5 | cifar100_mobilenetv3_large | 0/1/2 | 45468c2 | results/raw/mobilenetv3_large/seed* |
+| A1 | cifar100_evim_ablate_hsm | 0/1/2 | 45468c2 | results/raw/evim_m1_ablate_hsm/seed* |
 
-## 测试集封存
+共 18 个 run，每个含 config.yaml、train.log、metrics.json、best.pt、last.pt、run_meta.json。
 
-- 测试集只在最终配置上评估一次；`evaluate.py` 要求 `--frozen-commit` 与当前 HEAD 一致。
-- 每次测试评估前在此登记 commit 与时间。
+## 测试集评估（2026-12-14）
+
+- 评估 commit：45468c2（frozen），每个 run 只评估一次；
+- 产物：predictions.npz、confusion.npy、test_metrics.json；
+- 入口：`python scripts/run_eval.py`。
+
+## 已知说明
+
+- 训练跨越 3 个 commit（2e26d18 / e0812d6 / 45468c2），其间只新增模型类与评估脚本，训练逻辑未变；
+- A1 消融在 38eb586 修复 `ablate_hsm` 后才真正生效（此前的 3 个无效 run 已删除重跑）。
