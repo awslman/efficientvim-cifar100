@@ -161,7 +161,13 @@ def run_training(config, output_dir=None):
         model_kwargs["width"] = config["width"]
     model = build_model(
         config["model"], num_classes=int(config["num_classes"]), **model_kwargs
-    ).to(device)
+    )
+    if config.get("ablate_hsm"):
+        from evim.models.ablation import replace_hsm
+
+        replaced = replace_hsm(model)
+        logger.info("已替换 %d 个 HSM 模块为等容量卷积（消融）", replaced)
+    model = model.to(device)
 
     criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])
     optimizer = build_optimizer(model, config)
