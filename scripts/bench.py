@@ -32,7 +32,12 @@ def main():
         kwargs["width"] = config["width"]
     model = build_model(
         config["model"], num_classes=int(config["num_classes"]), **kwargs
-    ).to(device)
+    )
+    if config.get("ablate_hsm"):
+        from evim.models.ablation import replace_hsm
+
+        replace_hsm(model)
+    model = model.to(device)
     size = int(config.get("input_size", 32))
 
     result = {

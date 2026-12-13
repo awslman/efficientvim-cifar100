@@ -91,7 +91,12 @@ def main(argv=None):
         model_kwargs["width"] = config["width"]
     model = build_model(
         config["model"], num_classes=int(config["num_classes"]), **model_kwargs
-    ).to(device)
+    )
+    if config.get("ablate_hsm"):
+        from evim.models.ablation import replace_hsm
+
+        replace_hsm(model)
+    model = model.to(device)
     state = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model.load_state_dict(state["model"])
 
