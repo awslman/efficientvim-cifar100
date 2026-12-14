@@ -15,6 +15,16 @@
 
 共 18 个 run，每个含 config.yaml、train.log、metrics.json、best.pt、last.pt、run_meta.json。
 
+## 补充实验 A2：EfficientViM 学习率敏感性（2026-12-14，仅 seed 0）
+
+| 学习率 | val acc | 说明 |
+| --- | --- | --- |
+| 3e-4 | 54.18% | 欠拟合方向 |
+| 1e-3（主表） | 60.40% | 统一配方 |
+| 2e-3 | **62.90%** | 最优，仍低于同参数量 ResNet-18 w0.65 的 73.30% |
+
+结论：统一配方对 EfficientViM 不是最优（最优 lr 约高 2.5 个点），但不足以改变 H1 的结论。主表保留统一 1e-3 以保证三模型公平比较。
+
 ## 测试集评估（2026-12-14）
 
 - 评估 commit：45468c2（frozen），每个 run 只评估一次；
