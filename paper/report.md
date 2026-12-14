@@ -105,12 +105,12 @@ CIFAR-100 官方 50k 训练 / 10k 测试。固定划分 seed=0：训练集随机
 
 | 模型 | batch-1 延迟（FP32） | b128 吞吐（AMP） | 显存峰值（b128） |
 | --- | --- | --- | --- |
-| ResNet-18 | 1.95 ms | 10711 img/s | 213 MiB |
-| ResNet-18 w0.65 | 2.33 ms | 15597 img/s | 226 MiB |
-| EfficientViM-M1 | 11.38 ms | 8260 img/s | 97 MiB |
-| EfficientViM（去 HSM） | 9.43 ms | 10200 img/s | 102 MiB |
-| MobileNetV3-S | 5.62 ms | 21284 img/s | 45 MiB |
-| MobileNetV3-L | 5.03 ms | 18877 img/s | 106 MiB |
+| ResNet-18 | 1.95 ms | 10711.2 img/s | 213.1 MiB |
+| ResNet-18 w0.65 | 2.33 ms | 15597.3 img/s | 226.3 MiB |
+| EfficientViM-M1 | 11.38 ms | 8260.5 img/s | 96.7 MiB |
+| EfficientViM（去 HSM） | 9.43 ms | 10200.3 img/s | 101.6 MiB |
+| MobileNetV3-S | 5.62 ms | 21283.7 img/s | 44.5 MiB |
+| MobileNetV3-L | 5.03 ms | 18877.1 img/s | 106.3 MiB |
 
 （图：见附录 pareto 图与延迟图；数据由 results/tables/bench_all.json 生成。）
 
@@ -144,7 +144,7 @@ EfficientViM 的 FLOPs（145.0M）约为 ResNet-18（1110.9M）的 1/7.7，但�
 
 1. **规模限制**：CIFAR-100 32×32 与 ImageNet 224 差异巨大，结论不能外推到论文设置；
 2. **训练预算**：100 epoch 对 EfficientViM 不是最优，A2 已显示约 2.5 个点的可调空间；
-3. **实现差异**：消融模型推理更快但训练更慢（49 s vs 27 s/epoch），原因是 ConvMixer 的 Python 层反向开销；训练时间对比需谨慎；
+3. **实现差异**：消融模型推理更快但训练更慢（49 s vs 26 s/epoch），原因是 ConvMixer 的 Python 层反向开销；训练时间对比需谨慎；
 4. **硬件**：延迟测量在 RTX 4060 Laptop 上完成，不同 GPU 上排序可能变化；
 5. 本文只做分类任务，未涉及检测/分割。
 
