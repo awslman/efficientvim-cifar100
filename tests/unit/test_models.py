@@ -29,7 +29,9 @@ def test_forward_shape(name, kwargs, expected_out):
 
 
 def test_efficientvim_course_params():
-    model = build_model("efficientvim_m1", num_classes=100, stem_strides=(2, 2))
+    model = build_model(
+        "efficientvim_m1", num_classes=100, stem_strides=(2, 2)
+    )
     assert 5.0 < _params_m(model) < 6.5
 
 
@@ -44,13 +46,15 @@ def test_stem_strides_invalid():
 
 
 def test_efficientvim_stage_shapes():
-    from evim.models.efficientvim import EfficientViM_M1
+    from evim.models.efficientvim import efficientvim_m1
 
-    model = EfficientViM_M1(num_classes=100, stem_strides=(2, 2)).eval()
+    model = efficientvim_m1(num_classes=100, stem_strides=(2, 2)).eval()
     shapes = []
     for stage in model.stages:
         stage.register_forward_hook(
-            lambda m, inp, out, shapes=shapes: shapes.append(tuple(out[0].shape))
+            lambda m, inp, out, shapes=shapes: shapes.append(
+                tuple(out[0].shape)
+            )
         )
     with torch.no_grad():
         model(torch.randn(1, 3, 32, 32))

@@ -28,7 +28,11 @@ def main(argv=None):
         train_module.main(
             ["--config", args.config]
             + (["--seed", str(args.seed)] if args.seed is not None else [])
-            + (["--epochs", str(args.epochs)] if args.epochs is not None else [])
+            + (
+                ["--epochs", str(args.epochs)]
+                if args.epochs is not None
+                else []
+            )
             + (["--output-dir", args.output_dir] if args.output_dir else [])
         )
     else:

@@ -17,7 +17,9 @@ def test_ablation_params_within_five_percent():
 
 
 def test_ablation_forward_shape():
-    model = build_model("efficientvim_m1", num_classes=100, stem_strides=(2, 2))
+    model = build_model(
+        "efficientvim_m1", num_classes=100, stem_strides=(2, 2)
+    )
     replace_hsm(model)
     model.eval()
     with torch.no_grad():

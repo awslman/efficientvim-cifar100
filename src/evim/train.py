@@ -24,7 +24,10 @@ def git_commit():
         commit 哈希，失败返回 None。
     """
     result = subprocess.run(
-        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return result.stdout.strip() or None
 
@@ -40,7 +43,9 @@ def build_optimizer(model, config):
         torch.optim.AdamW。
     """
     return torch.optim.AdamW(
-        model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"]
+        model.parameters(),
+        lr=config["lr"],
+        weight_decay=config["weight_decay"],
     )
 
 
@@ -65,7 +70,9 @@ def build_scheduler(optimizer, epochs, warmup_epochs):
     return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
 
-def train_one_epoch(model, loader, criterion, optimizer, scaler, device, amp_enabled):
+def train_one_epoch(
+    model, loader, criterion, optimizer, scaler, device, amp_enabled
+):
     """训练一个 epoch。
 
     Args:
@@ -176,7 +183,11 @@ def run_training(config, output_dir=None):
     )
 
     amp_enabled = bool(config.get("amp", False)) and device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=amp_enabled) if amp_enabled else None
+    scaler = (
+        torch.amp.GradScaler("cuda", enabled=amp_enabled)
+        if amp_enabled
+        else None
+    )
 
     # 产物保存
     (run_dir / "config.yaml").write_text(
@@ -189,7 +200,13 @@ def run_training(config, output_dir=None):
     for epoch in range(int(config["epochs"])):
         start = time.perf_counter()
         train_loss, train_acc = train_one_epoch(
-            model, train_loader, criterion, optimizer, scaler, device, amp_enabled
+            model,
+            train_loader,
+            criterion,
+            optimizer,
+            scaler,
+            device,
+            amp_enabled,
         )
         val = evaluate_model(model, val_loader, criterion, device)
         scheduler.step()
@@ -208,11 +225,16 @@ def run_training(config, output_dir=None):
         if val["acc"] > best_acc:
             best_acc = val["acc"]
             torch.save(
-                {"model": model.state_dict(), "epoch": epoch, "val_acc": best_acc},
+                {
+                    "model": model.state_dict(),
+                    "epoch": epoch,
+                    "val_acc": best_acc,
+                },
                 run_dir / "best.pt",
             )
         logger.info(
-            "epoch %d/%d train_loss=%.4f train_acc=%.4f val_loss=%.4f val_acc=%.4f %.1fs",
+            "epoch %d/%d train_loss=%.4f train_acc=%.4f "
+            "val_loss=%.4f val_acc=%.4f %.1fs",
             epoch + 1,
             config["epochs"],
             train_loss,
@@ -242,7 +264,9 @@ def run_training(config, output_dir=None):
         "command": " ".join(sys.argv),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
-        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "gpu": torch.cuda.get_device_name(0)
+        if torch.cuda.is_available()
+        else "cpu",
         "seed": seed,
     }
     (run_dir / "run_meta.json").write_text(

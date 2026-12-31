@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """从本机 pip 缓存还原离线环境到 .venv（适用于慢网络）。
 
 先创建虚拟环境：
@@ -27,7 +26,9 @@ def scan():
         try:
             with zipfile.ZipFile(path) as archive:
                 metas = [
-                    name for name in archive.namelist() if name.endswith(".dist-info/METADATA")
+                    name
+                    for name in archive.namelist()
+                    if name.endswith(".dist-info/METADATA")
                 ]
                 if not metas:
                     continue

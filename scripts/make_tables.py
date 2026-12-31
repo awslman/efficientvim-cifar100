@@ -45,13 +45,18 @@ def main():
     for row in rows:
         groups.setdefault(row["exp"], []).append(row)
 
-    lines = ["| 实验 | 种子数 | best val acc (mean±std) | 平均每 epoch 秒 |", "| --- | --- | --- | --- |"]
+    lines = [
+        "| 实验 | 种子数 | best val acc (mean±std) | 平均每 epoch 秒 |",
+        "| --- | --- | --- | --- |",
+    ]
     for exp, items in sorted(groups.items()):
-        accs = [x["best_val_acc"] for x in items if x["best_val_acc"] is not None]
-        secs = [x["mean_epoch_s"] for x in items if x["mean_epoch_s"] is not None]
-        acc_text = (
-            f"{np.mean(accs):.4f} ± {np.std(accs):.4f}" if accs else "—"
-        )
+        accs = [
+            x["best_val_acc"] for x in items if x["best_val_acc"] is not None
+        ]
+        secs = [
+            x["mean_epoch_s"] for x in items if x["mean_epoch_s"] is not None
+        ]
+        acc_text = f"{np.mean(accs):.4f} ± {np.std(accs):.4f}" if accs else "—"
         sec_text = f"{np.mean(secs):.1f}" if secs else "—"
         lines.append(f"| {exp} | {len(items)} | {acc_text} | {sec_text} |")
 
