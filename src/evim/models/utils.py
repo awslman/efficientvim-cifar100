@@ -1,12 +1,29 @@
+"""EfficientViM building blocks adapted from official EfficientViM utils.
+
+Adapted from https://github.com/mlvlab/EfficientViM
+(``classification/models/utils.py``), MIT License. Local changes: ``Stem``
+``stem_strides`` parameter supporting CIFAR-100 ``(2, 2)`` strides with hidden
+width ``dim // 4``, plus Ruff formatting and type annotations (see
+``efficientvim.py`` header and ``docs/repo-audit.md`` for commit details).
+"""
+
 import torch
 import torch.nn as nn
 from timm.layers import SqueezeExcite
 
 
 class LayerNorm2D(nn.Module):
-    """LayerNorm for channels of 2D tensor(B C H W)"""
+    """LayerNorm over channels of a 4D tensor (B, C, H, W).
 
-    def __init__(self, num_channels, eps=1e-5, affine=True):
+    Args:
+        num_channels: Number of input channels C.
+        eps: Variance epsilon for numerical stability.
+        affine: Whether to use learnable affine scale and shift.
+    """
+
+    def __init__(
+        self, num_channels: int, eps: float = 1e-5, affine: bool = True
+    ) -> None:
         super().__init__()
         self.num_channels = num_channels
         self.eps = eps
@@ -19,22 +36,28 @@ class LayerNorm2D(nn.Module):
             self.register_parameter("weight", None)
             self.register_parameter("bias", None)
 
-    def forward(self, x):
-        mean = x.mean(dim=1, keepdim=True)  # (B, 1, H, W)
-        var = x.var(dim=1, keepdim=True, unbiased=False)  # (B, 1, H, W)
-
-        x_normalized = (x - mean) / torch.sqrt(var + self.eps)  # (B, C, H, W)
-
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Normalize channels of (B, C, H, W) tensor."""
+        mean = x.mean(dim=1, keepdim=True)
+        var = x.var(dim=1, keepdim=True, unbiased=False)
+        x_normalized = (x - mean) / torch.sqrt(var + self.eps)
         if self.affine:
             x_normalized = x_normalized * self.weight + self.bias
-
         return x_normalized
 
 
 class LayerNorm1D(nn.Module):
-    """LayerNorm for channels of 1D tensor(B C L)"""
+    """LayerNorm over channels of a 3D tensor (B, C, L).
 
-    def __init__(self, num_channels, eps=1e-5, affine=True):
+    Args:
+        num_channels: Number of input channels C.
+        eps: Variance epsilon for numerical stability.
+        affine: Whether to use learnable affine scale and shift.
+    """
+
+    def __init__(
+        self, num_channels: int, eps: float = 1e-5, affine: bool = True
+    ) -> None:
         super().__init__()
         self.num_channels = num_channels
         self.eps = eps
@@ -47,32 +70,48 @@ class LayerNorm1D(nn.Module):
             self.register_parameter("weight", None)
             self.register_parameter("bias", None)
 
-    def forward(self, x):
-        mean = x.mean(dim=1, keepdim=True)  # (B, 1, H, W)
-        var = x.var(dim=1, keepdim=True, unbiased=False)  # (B, 1, H, W)
-
-        x_normalized = (x - mean) / torch.sqrt(var + self.eps)  # (B, C, H, W)
-
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Normalize channels of ``x`` of shape (B, C, L) -> (B, C, L)."""
+        mean = x.mean(dim=1, keepdim=True)
+        var = x.var(dim=1, keepdim=True, unbiased=False)
+        x_normalized = (x - mean) / torch.sqrt(var + self.eps)
         if self.affine:
             x_normalized = x_normalized * self.weight + self.bias
-
         return x_normalized
 
 
 class ConvLayer2D(nn.Module):
+    """2D convolution with optional normalization and activation.
+
+    Args:
+        in_dim: Input channels.
+        out_dim: Output channels.
+        kernel_size: Kernel size (square).
+        stride: Convolution stride.
+        padding: Zero padding.
+        dilation: Dilation factor.
+        groups: Convolution groups (``groups=out_dim`` gives depthwise).
+        norm: Normalization layer class (``None`` to disable).
+        act_layer: Activation layer class (``None`` to disable).
+        bn_weight_init: Initial constant value for normalization weight.
+
+    Note:
+        Convolution ``bias`` is disabled (``bias=False``).
+    """
+
     def __init__(
         self,
-        in_dim,
-        out_dim,
-        kernel_size=3,
-        stride=1,
-        padding=0,
-        dilation=1,
-        groups=1,
-        norm=nn.BatchNorm2d,
-        act_layer=nn.ReLU,
-        bn_weight_init=1,
-    ):
+        in_dim: int,
+        out_dim: int,
+        kernel_size: int = 3,
+        stride: int = 1,
+        padding: int = 0,
+        dilation: int = 1,
+        groups: int = 1,
+        norm: type[nn.Module] | None = nn.BatchNorm2d,
+        act_layer: type[nn.Module] | None = nn.ReLU,
+        bn_weight_init: float = 1,
+    ) -> None:
         super().__init__()
         self.conv = nn.Conv2d(
             in_dim,
@@ -87,33 +126,49 @@ class ConvLayer2D(nn.Module):
         self.norm = norm(num_features=out_dim) if norm else None
         self.act = act_layer() if act_layer else None
 
-        if self.norm:
+        if self.norm is not None:
             torch.nn.init.constant_(self.norm.weight, bn_weight_init)
             torch.nn.init.constant_(self.norm.bias, 0)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply conv, optional norm and act to (B, C_in, H, W) tensor."""
         x = self.conv(x)
-        if self.norm:
+        if self.norm is not None:
             x = self.norm(x)
-        if self.act:
+        if self.act is not None:
             x = self.act(x)
         return x
 
 
 class ConvLayer1D(nn.Module):
+    """1D convolution with optional normalization and activation.
+
+    Args:
+        in_dim: Input channels.
+        out_dim: Output channels.
+        kernel_size: Kernel size.
+        stride: Convolution stride.
+        padding: Zero padding.
+        dilation: Dilation factor.
+        groups: Convolution groups.
+        norm: Normalization layer class (``None`` to disable).
+        act_layer: Activation layer class (``None`` to disable).
+        bn_weight_init: Initial constant value for normalization weight.
+    """
+
     def __init__(
         self,
-        in_dim,
-        out_dim,
-        kernel_size=3,
-        stride=1,
-        padding=0,
-        dilation=1,
-        groups=1,
-        norm=nn.BatchNorm1d,
-        act_layer=nn.ReLU,
-        bn_weight_init=1,
-    ):
+        in_dim: int,
+        out_dim: int,
+        kernel_size: int = 3,
+        stride: int = 1,
+        padding: int = 0,
+        dilation: int = 1,
+        groups: int = 1,
+        norm: type[nn.Module] | None = nn.BatchNorm1d,
+        act_layer: type[nn.Module] | None = nn.ReLU,
+        bn_weight_init: float = 1,
+    ) -> None:
         super().__init__()
         self.conv = nn.Conv1d(
             in_dim,
@@ -128,46 +183,60 @@ class ConvLayer1D(nn.Module):
         self.norm = norm(num_features=out_dim) if norm else None
         self.act = act_layer() if act_layer else None
 
-        if self.norm:
+        if self.norm is not None:
             torch.nn.init.constant_(self.norm.weight, bn_weight_init)
             torch.nn.init.constant_(self.norm.bias, 0)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply conv, optional norm and act to (B, C_in, L) tensor."""
         x = self.conv(x)
-        if self.norm:
+        if self.norm is not None:
             x = self.norm(x)
-        if self.act:
+        if self.act is not None:
             x = self.act(x)
         return x
 
 
 class FFN(nn.Module):
-    def __init__(self, in_dim, dim):
+    """Two-layer 1x1 convolutional feed-forward network.
+
+    Args:
+        in_dim: Input and output channel count.
+        dim: Hidden channel width of the bottleneck expansion.
+    """
+
+    def __init__(self, in_dim: int, dim: int) -> None:
         super().__init__()
         self.fc1 = ConvLayer2D(in_dim, dim, 1)
         self.fc2 = ConvLayer2D(
             dim, in_dim, 1, act_layer=None, bn_weight_init=0
         )
 
-    def forward(self, x):
-        x = self.fc2(self.fc1(x))
-        return x
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply FFN to feature map (B, C, H, W) -> (B, C, H, W)."""
+        return self.fc2(self.fc1(x))
 
 
 class Stem(nn.Module):
-    """可配置下采样的卷积 stem。
+    """Configurable-stride convolutional stem.
 
     Args:
-        in_dim: 输入通道数。
-        dim: 输出通道数。
-        stem_strides: 各段卷积 stride 元组。默认 (2, 2, 2, 2) 对应官方
-            16x 下采样；(2, 2) 为课程设置（4x 下采样，stage0 输入 8x8）。
+        in_dim: Input image channels.
+        dim: Output channel dimension.
+        stem_strides: Stride tuple. Default ``(2, 2, 2, 2)`` is the official
+            16x downsampling; course CIFAR setting uses ``(2, 2)`` (4x
+            downsampling) so stage 0 input resolution is 8x8.
 
     Raises:
-        ValueError: stem_strides 不是支持的两种配置之一。
+        ValueError: If ``stem_strides`` is not one of the supported tuples.
     """
 
-    def __init__(self, in_dim=3, dim=96, stem_strides=(2, 2, 2, 2)):
+    def __init__(
+        self,
+        in_dim: int = 3,
+        dim: int = 96,
+        stem_strides: tuple[int, ...] = (2, 2, 2, 2),
+    ) -> None:
         super().__init__()
         strides = tuple(stem_strides)
         if strides == (2, 2, 2, 2):
@@ -176,10 +245,18 @@ class Stem(nn.Module):
                     in_dim, dim // 8, kernel_size=3, stride=2, padding=1
                 ),
                 ConvLayer2D(
-                    dim // 8, dim // 4, kernel_size=3, stride=2, padding=1
+                    dim // 8,
+                    dim // 4,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
                 ),
                 ConvLayer2D(
-                    dim // 4, dim // 2, kernel_size=3, stride=2, padding=1
+                    dim // 4,
+                    dim // 2,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
                 ),
                 ConvLayer2D(
                     dim // 2,
@@ -207,12 +284,21 @@ class Stem(nn.Module):
         else:
             raise ValueError(f"unsupported stem_strides: {stem_strides}")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply stem convolutions to (B, in_dim, H, W) images."""
         return self.conv(x)
 
 
 class PatchMerging(nn.Module):
-    def __init__(self, in_dim, out_dim, ratio=4.0):
+    """Downsampling module combining depthwise residuals and SE conv path.
+
+    Args:
+        in_dim: Input channels.
+        out_dim: Output channels (spatial size halves via stride-2 conv).
+        ratio: Hidden expansion ratio of the pointwise projection path.
+    """
+
+    def __init__(self, in_dim: int, out_dim: int, ratio: float = 4.0) -> None:
         super().__init__()
         hidden_dim = int(out_dim * ratio)
         self.conv = nn.Sequential(
@@ -236,8 +322,8 @@ class PatchMerging(nn.Module):
             out_dim, out_dim, 3, padding=1, groups=out_dim, act_layer=None
         )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Downsample (B, in_dim, H, W) to (B, out_dim, H/2, W/2)."""
         x = x + self.dwconv1(x)
         x = self.conv(x)
-        x = x + self.dwconv2(x)
-        return x
+        return x + self.dwconv2(x)

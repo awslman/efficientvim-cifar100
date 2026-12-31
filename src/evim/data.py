@@ -1,11 +1,8 @@
-"""CIFAR-100 数据加载与固定划分。
-
-优先从 data/raw/cifar-100-python.tar.gz 直接读入内存
-（Windows 解压受限时可用）。
-"""
+"""CIFAR-100 数据加载、固定划分、通道归一化与 DataLoader 构建。"""
 
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
@@ -51,27 +48,29 @@ def compute_normalization_stats(
     return mean, std
 
 
-def load_split(split_path):
-    """读取划分文件。
+def load_split(split_path: str | Path) -> dict[str, Any]:
+    """Read a split JSON containing train/val/test index lists.
 
     Args:
-        split_path: 划分 JSON 路径。
+        split_path: Path to split JSON file.
 
     Returns:
-        包含 train/val/test 索引的字典。
+        Dict with keys ``train``, ``val``, ``test`` (and ``seed``).
     """
     with Path(split_path).open(encoding="utf-8") as handle:
         return json.load(handle)
 
 
-def load_stats(stats_path):
-    """读取训练集归一化统计量。
+def load_stats(
+    stats_path: str | Path,
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Read channel mean/std tuple pair (ignores extra metadata keys).
 
     Args:
-        stats_path: 统计量 JSON 路径。
+        stats_path: Path to normalization stats JSON file.
 
     Returns:
-        (mean, std) 两个三元组。
+        ``(mean, std)`` as two 3-tuples.
     """
     with Path(stats_path).open(encoding="utf-8") as handle:
         stats = json.load(handle)
@@ -79,30 +78,42 @@ def load_stats(stats_path):
 
 
 class IndexedDataset(Dataset):
-    """按索引从基础数据集取样本，并应用 transform。"""
+    """Subset view selecting fixed ``indices`` from a base dataset.
 
-    def __init__(self, base, indices, transform):
+    Args:
+        base: Underlying dataset returning ``(image, label)``.
+        indices: Fixed list of sample indices into ``base``.
+        transform: Callable transforming each image.
+    """
+
+    def __init__(
+        self, base: Dataset, indices: list[int], transform: Any
+    ) -> None:
         self.base = base
         self.indices = list(indices)
         self.transform = transform
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.indices)
 
-    def __getitem__(self, item):
+    def __getitem__(self, item: int) -> tuple[Any, int]:
+        """Return transformed item at ``indices[item]``."""
         image, label = self.base[self.indices[item]]
         return self.transform(image), label
 
 
-def build_transforms(mean, std):
-    """构建训练/评估 transform。
+def build_transforms(
+    mean: tuple[float, ...] | list[float],
+    std: tuple[float, ...] | list[float],
+) -> tuple[transforms.Compose, transforms.Compose]:
+    """Build train (random crop/flip + normalize) and eval transforms.
 
     Args:
-        mean: 归一化均值。
-        std: 归一化标准差。
+        mean: Per-channel normalization mean.
+        std: Per-channel normalization std.
 
     Returns:
-        (train_transform, eval_transform)。
+        ``(train_transform, eval_transform)``.
     """
     train_tf = transforms.Compose(
         [
@@ -121,36 +132,35 @@ def build_transforms(mean, std):
     return train_tf, eval_tf
 
 
-def _build_base(root):
-    """构建 train/test 基础数据集。
-
-    Args:
-        root: 数据根目录（data/raw）。
-
-    Returns:
-        (train_dataset, test_dataset)。
-    """
+def _build_base(root: str | Path) -> tuple[Dataset, Dataset]:
+    """Build full official train (50k) and test (10k) base datasets."""
     tar_path = Path(root) / "cifar-100-python.tar.gz"
     if tar_path.exists():
         base = CIFAR100Tar(tar_path)
-        return CIFAR100TarDataset(
+        train_ds = CIFAR100TarDataset(
             base.train[b"data"], base.train[b"fine_labels"]
-        ), (CIFAR100TarDataset(base.test[b"data"], base.test[b"fine_labels"]))
+        )
+        test_ds = CIFAR100TarDataset(
+            base.test[b"data"], base.test[b"fine_labels"]
+        )
+        return train_ds, test_ds
     train_full = datasets.CIFAR100(root, train=True, download=False)
     test_full = datasets.CIFAR100(root, train=False, download=False)
     return train_full, test_full
 
 
-def build_datasets(root, split_path, stats_path):
-    """构建 train/val/test 数据集。
+def build_datasets(
+    root: str | Path, split_path: str | Path, stats_path: str | Path
+) -> tuple[Dataset, Dataset, Dataset]:
+    """Build ``(train, val, test)`` datasets using fixed split and stats.
 
     Args:
-        root: CIFAR-100 数据根目录。
-        split_path: 划分文件路径。
-        stats_path: 归一化统计量路径。
+        root: CIFAR-100 data directory (reads tar.gz if present).
+        split_path: Fixed train/val/test split JSON path.
+        stats_path: Train-fitted normalization stats JSON path.
 
     Returns:
-        (train_dataset, val_dataset, test_dataset)。
+        Tuple of train, validation and official test datasets.
     """
     split = load_split(split_path)
     mean, std = load_stats(stats_path)
@@ -162,17 +172,23 @@ def build_datasets(root, split_path, stats_path):
     return train_ds, val_ds, test_ds
 
 
-def build_loaders(datasets_, batch_size, num_workers=2, pin_memory=None):
-    """构建 DataLoader。
+def build_loaders(
+    datasets_: tuple[Dataset, Dataset, Dataset],
+    batch_size: int,
+    num_workers: int = 2,
+    pin_memory: bool | None = None,
+) -> tuple[DataLoader, DataLoader, DataLoader]:
+    """Build DataLoaders for (train, val, test) datasets.
 
     Args:
-        datasets_: (train, val, test) 数据集三元组。
-        batch_size: 批大小。
-        num_workers: DataLoader 进程数。
-        pin_memory: 是否锁页内存，None 表示自动判断。
+        datasets_: Tuple ``(train_ds, val_ds, test_ds)``.
+        batch_size: Mini-batch size (train uses ``drop_last=True``).
+        num_workers: DataLoader worker processes (0 = main process).
+        pin_memory: Pin host memory for faster H2D copy (defaults to CUDA
+            availability).
 
     Returns:
-        (train_loader, val_loader, test_loader)。
+        Tuple ``(train_loader, val_loader, test_loader)``.
     """
     train_ds, val_ds, test_ds = datasets_
     if pin_memory is None:

@@ -8,6 +8,7 @@ import platform
 import random
 import subprocess
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -174,26 +175,34 @@ def _write_metrics(
     )
 
 
-def run_training(
+@dataclass
+class _TrainContext:
+    """Mutable state bundle shared by training-loop helpers."""
+
+    cfg: dict[str, Any]
+    run_dir: Path
+    logger: Any
+    device: torch.device
+    model: nn.Module
+    train_loader: Any
+    val_loader: Any
+    criterion: nn.Module
+    optimizer: torch.optim.Optimizer
+    scheduler: torch.optim.lr_scheduler.LRScheduler
+    scaler: Any
+    amp_enabled: bool
+    history: list[dict[str, Any]] = field(default_factory=list)
+    epoch_times: list[float] = field(default_factory=list)
+    best_acc: float = 0.0
+    start_epoch: int = 0
+
+
+def _build_context(
     config: dict[str, Any],
-    output_dir: str | Path | None = None,
-    resume: str | Path | bool | None = None,
-    config_file: str | Path | None = None,
-) -> Path:
-    """Run training loop, selecting ``best.pt`` by best validation Top-1.
-
-    Args:
-        config: Configuration dict (validated internally).
-        output_dir: Optional output root override.
-        resume: ``True`` resumes ``run_dir/last.pt``, or pass a checkpoint
-            checkpoint; restores model, optimizer, scheduler, scaler, best
-            metric, history and RNG states.
-        config_file: Original YAML config path, recorded in ``run_meta.json``
-            for traceable reproduction commands.
-
-    Returns:
-        Run directory ``output_dir/seed{seed}``.
-    """
+    output_dir: str | Path | None,
+    resume: str | Path | bool | None,
+) -> _TrainContext:
+    """Validate config, seed RNG, build components and dump YAML."""
     overrides = (
         {"output_dir": str(output_dir)} if output_dir is not None else None
     )
@@ -201,148 +210,177 @@ def run_training(
     if resume is not None:
         cfg["resume"] = str(resume) if isinstance(resume, Path) else resume
 
-    seed = int(cfg["seed"])
-    seed_everything(seed)
-    run_dir = Path(cfg["output_dir"]) / f"seed{seed}"
+    seed_everything(int(cfg["seed"]))
+    run_dir = Path(cfg["output_dir"]) / f"seed{cfg['seed']}"
     run_dir.mkdir(parents=True, exist_ok=True)
     logger = get_logger("evim.train", run_dir / "train.log")
-
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
     datasets_ = build_datasets(
         cfg["data_root"], cfg["split_file"], cfg["stats_file"]
     )
     train_loader, val_loader, _ = build_loaders(
         datasets_, int(cfg["batch_size"]), int(cfg["num_workers"])
     )
-
     model = build_model_from_config(cfg).to(device)
     criterion = nn.CrossEntropyLoss(
         label_smoothing=float(cfg["label_smoothing"])
     )
     optimizer = build_optimizer(model, cfg)
-    epochs = int(cfg["epochs"])
-    scheduler = build_scheduler(optimizer, epochs, int(cfg["warmup_epochs"]))
+    scheduler = build_scheduler(
+        optimizer, int(cfg["epochs"]), int(cfg["warmup_epochs"])
+    )
     amp_enabled = bool(cfg["amp"]) and device.type == "cuda"
     scaler = (
         torch.amp.GradScaler("cuda", enabled=True) if amp_enabled else None
     )
-
     with (run_dir / "config.yaml").open("w", encoding="utf-8") as handle:
         yaml.safe_dump(cfg, handle, sort_keys=False, allow_unicode=True)
+    return _TrainContext(
+        cfg=cfg,
+        run_dir=run_dir,
+        logger=logger,
+        device=device,
+        model=model,
+        train_loader=train_loader,
+        val_loader=val_loader,
+        criterion=criterion,
+        optimizer=optimizer,
+        scheduler=scheduler,
+        scaler=scaler,
+        amp_enabled=amp_enabled,
+    )
 
-    history: list[dict[str, Any]] = []
-    epoch_times: list[float] = []
-    best_acc = 0.0
-    start_epoch = 0
 
-    resume_path = _resolve_resume_path(cfg.get("resume"), run_dir)
-    if resume_path is not None:
-        if not resume_path.exists():
-            raise FileNotFoundError(
-                f"resume checkpoint not found: {resume_path}"
-            )
-        # last.pt 为本地自产可信文件，包含 numpy RNG 状态对象
-        state = torch.load(
-            resume_path, map_location=device, weights_only=False
+def _apply_resume(ctx: _TrainContext) -> None:
+    """Restore full training state and RNG from ``last.pt`` if requested."""
+    resume_path = _resolve_resume_path(ctx.cfg.get("resume"), ctx.run_dir)
+    if resume_path is None:
+        return
+    if not resume_path.exists():
+        raise FileNotFoundError(f"resume checkpoint not found: {resume_path}")
+    # last.pt 为本地自产可信文件，包含 numpy RNG 状态对象
+    state = torch.load(
+        resume_path, map_location=ctx.device, weights_only=False
+    )
+    ctx.model.load_state_dict(state["model"])
+    ctx.optimizer.load_state_dict(state["optimizer"])
+    ctx.scheduler.load_state_dict(state["scheduler"])
+    if ctx.scaler is not None and state.get("scaler") is not None:
+        ctx.scaler.load_state_dict(state["scaler"])
+    ctx.best_acc = float(state["best_acc"])
+    ctx.history = list(state["history"])
+    ctx.epoch_times = list(state["epoch_times"])
+    ctx.start_epoch = int(state["epoch"]) + 1
+    _restore_rng_states(state["rng_states"])
+    if ctx.start_epoch >= int(ctx.cfg["epochs"]):
+        raise ValueError(
+            f"checkpoint finished {ctx.start_epoch} epochs >= "
+            f"epochs={ctx.cfg['epochs']}"
         )
-        model.load_state_dict(state["model"])
-        optimizer.load_state_dict(state["optimizer"])
-        scheduler.load_state_dict(state["scheduler"])
-        if scaler is not None and state.get("scaler") is not None:
-            scaler.load_state_dict(state["scaler"])
-        best_acc = float(state["best_acc"])
-        history = list(state["history"])
-        epoch_times = list(state["epoch_times"])
-        start_epoch = int(state["epoch"]) + 1
-        _restore_rng_states(state["rng_states"])
-        if start_epoch >= epochs:
-            raise ValueError(
-                f"checkpoint finished {start_epoch} epochs >= epochs={epochs}"
-            )
-        logger.info("从 %s 恢复训练，起始 epoch=%d", resume_path, start_epoch)
+    ctx.logger.info(
+        "从 %s 恢复训练，起始 epoch=%d", resume_path, ctx.start_epoch
+    )
 
-    max_mem_so_far = 0.0
-    for epoch in range(start_epoch, epochs):
-        if device.type == "cuda":
-            torch.cuda.reset_peak_memory_stats()
-        start = time.perf_counter()
-        train_loss, train_acc = train_one_epoch(
-            model,
-            train_loader,
-            criterion,
-            optimizer,
-            scaler,
-            device,
-            amp_enabled,
+
+def _run_one_epoch(ctx: _TrainContext, epoch: int) -> None:
+    """Run one train+val epoch, update best checkpoint and persist progress."""
+    if ctx.device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats()
+    start = time.perf_counter()
+    train_loss, train_acc = train_one_epoch(
+        ctx.model,
+        ctx.train_loader,
+        ctx.criterion,
+        ctx.optimizer,
+        ctx.scaler,
+        ctx.device,
+        ctx.amp_enabled,
+    )
+    val = evaluate_model(ctx.model, ctx.val_loader, ctx.criterion, ctx.device)
+    ctx.scheduler.step()
+    epoch_time = time.perf_counter() - start
+    ctx.epoch_times.append(epoch_time)
+
+    record = _make_record(ctx, epoch, train_loss, train_acc, val, epoch_time)
+    if ctx.device.type == "cuda":
+        record["peak_mem_MiB"] = round(
+            torch.cuda.max_memory_allocated() / 2**20, 1
         )
-        val = evaluate_model(model, val_loader, criterion, device)
-        scheduler.step()
-        epoch_time = time.perf_counter() - start
-        epoch_times.append(epoch_time)
-
-        record: dict[str, Any] = {
-            "epoch": epoch,
-            "train_loss": round(train_loss, 4),
-            "train_acc": round(train_acc, 4),
-            "val_loss": round(val["loss"], 4),
-            "val_acc": round(val["acc"], 4),
-            "lr": optimizer.param_groups[0]["lr"],
-            "epoch_s": round(epoch_time, 1),
-        }
-        if device.type == "cuda":
-            epoch_peak = torch.cuda.max_memory_allocated() / 2**20
-            record["peak_mem_MiB"] = round(epoch_peak, 1)
-            max_mem_so_far = max(max_mem_so_far, epoch_peak)
-
-        history.append(record)
-        if val["acc"] > best_acc:
-            best_acc = val["acc"]
-            _atomic_torch_save(
-                {
-                    "model": model.state_dict(),
-                    "epoch": epoch,
-                    "val_acc": best_acc,
-                    "config": cfg,
-                },
-                run_dir / "best.pt",
-            )
-
+    ctx.history.append(record)
+    if val["acc"] > ctx.best_acc:
+        ctx.best_acc = val["acc"]
         _atomic_torch_save(
             {
-                "model": model.state_dict(),
-                "optimizer": optimizer.state_dict(),
-                "scheduler": scheduler.state_dict(),
-                "scaler": scaler.state_dict() if scaler is not None else None,
+                "model": ctx.model.state_dict(),
                 "epoch": epoch,
-                "best_acc": best_acc,
-                "history": history,
-                "epoch_times": epoch_times,
-                "rng_states": _rng_states(),
+                "val_acc": ctx.best_acc,
+                "config": ctx.cfg,
             },
-            run_dir / "last.pt",
+            ctx.run_dir / "best.pt",
         )
-        _write_metrics(run_dir, history, epoch_times, best_acc)
-        logger.info(
-            "epoch %d/%d train_loss=%.4f train_acc=%.4f "
-            "val_loss=%.4f val_acc=%.4f %.1fs",
-            epoch + 1,
-            epochs,
-            train_loss,
-            train_acc,
-            val["loss"],
-            val["acc"],
-            epoch_time,
-        )
+    _save_last_and_metrics(ctx, epoch)
+    ctx.logger.info(
+        "epoch %d/%d train_loss=%.4f train_acc=%.4f "
+        "val_loss=%.4f val_acc=%.4f %.1fs",
+        epoch + 1,
+        ctx.cfg["epochs"],
+        train_loss,
+        train_acc,
+        val["loss"],
+        val["acc"],
+        epoch_time,
+    )
 
-    if max_mem_so_far > 0.0:
-        metrics_data = json.loads(
-            (run_dir / "metrics.json").read_text(encoding="utf-8")
-        )
-        metrics_data["summary"]["peak_mem_MiB"] = round(max_mem_so_far, 1)
-        (run_dir / "metrics.json").write_text(
-            json.dumps(metrics_data, indent=2), encoding="utf-8"
-        )
 
+def _make_record(
+    ctx: _TrainContext,
+    epoch: int,
+    train_loss: float,
+    train_acc: float,
+    val: dict[str, float],
+    epoch_time: float,
+) -> dict[str, Any]:
+    """Build per-epoch history record dictionary."""
+    record: dict[str, Any] = {
+        "epoch": epoch,
+        "train_loss": round(train_loss, 4),
+        "train_acc": round(train_acc, 4),
+        "val_loss": round(val["loss"], 4),
+        "val_acc": round(val["acc"], 4),
+        "lr": ctx.optimizer.param_groups[0]["lr"],
+        "epoch_s": round(epoch_time, 1),
+    }
+    return record
+
+
+def _save_last_and_metrics(ctx: _TrainContext, epoch: int) -> None:
+    """Persist full ``last.pt`` resume state and current ``metrics.json``."""
+    _atomic_torch_save(
+        {
+            "model": ctx.model.state_dict(),
+            "optimizer": ctx.optimizer.state_dict(),
+            "scheduler": ctx.scheduler.state_dict(),
+            "scaler": (
+                ctx.scaler.state_dict() if ctx.scaler is not None else None
+            ),
+            "epoch": epoch,
+            "best_acc": ctx.best_acc,
+            "history": ctx.history,
+            "epoch_times": ctx.epoch_times,
+            "rng_states": _rng_states(),
+        },
+        ctx.run_dir / "last.pt",
+    )
+    _write_metrics(ctx.run_dir, ctx.history, ctx.epoch_times, ctx.best_acc)
+
+
+def _write_run_meta(
+    ctx: _TrainContext, config_file: str | Path | None
+) -> None:
+    """Write ``run_meta.json`` with traceable command and environment info."""
+    cfg = ctx.cfg
+    seed = int(cfg["seed"])
     cmd = (
         f"python -m evim.cli train --config {config_file} --seed {seed}"
         if config_file
@@ -355,7 +393,7 @@ def run_training(
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "cudnn": torch.backends.cudnn.version(),
-        "amp": amp_enabled,
+        "amp": ctx.amp_enabled,
         "gpu": (
             torch.cuda.get_device_name(0)
             if torch.cuda.is_available()
@@ -363,15 +401,48 @@ def run_training(
         ),
         "seed": seed,
     }
-    (run_dir / "run_meta.json").write_text(
+    (ctx.run_dir / "run_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    logger.info("训练完成，best val acc=%.4f -> %s", best_acc, run_dir)
-    return run_dir
+
+
+def run_training(
+    config: dict[str, Any],
+    output_dir: str | Path | None = None,
+    resume: str | Path | bool | None = None,
+    config_file: str | Path | None = None,
+) -> Path:
+    """Run training loop, selecting ``best.pt`` by best validation Top-1.
+
+    Args:
+        config: Configuration dict (validated internally).
+        output_dir: Optional output root override (experiment group dir).
+        resume: ``True`` resumes ``run_dir/last.pt``, or pass a ``last.pt``
+            path; restores model, optimizer, scheduler, scaler, history
+            and RNG states.
+        config_file: Original YAML path recorded in ``run_meta.json``.
+
+    Returns:
+        Run directory ``output_dir/seed{seed}``.
+    """
+    ctx = _build_context(config, output_dir, resume)
+    _apply_resume(ctx)
+    epochs = int(ctx.cfg["epochs"])
+    for epoch in range(ctx.start_epoch, epochs):
+        _run_one_epoch(ctx, epoch)
+    _write_run_meta(ctx, config_file)
+    ctx.logger.info(
+        "训练完成，best val acc=%.4f -> %s", ctx.best_acc, ctx.run_dir
+    )
+    return ctx.run_dir
 
 
 def main(argv: list[str] | None = None) -> None:
-    """CLI entry point for training."""
+    """CLI entry point for training.
+
+    Args:
+        argv: Optional argument list overriding ``sys.argv``.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--seed", type=int, default=None)
@@ -391,11 +462,7 @@ def main(argv: list[str] | None = None) -> None:
         "output_dir": args.output_dir,
     }
     config = load_config(args.config, overrides)
-    run_training(
-        config,
-        resume=args.resume,
-        config_file=args.config,
-    )
+    run_training(config, resume=args.resume, config_file=args.config)
 
 
 if __name__ == "__main__":

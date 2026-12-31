@@ -1,4 +1,4 @@
-"""通用工具：可复现性、日志、指标累积。"""
+"""通用工具：随机种子固定、指标累积器与日志器。"""
 
 import logging
 import os
@@ -10,14 +10,17 @@ import numpy as np
 import torch
 
 
-def seed_everything(seed):
-    """固定 Python/NumPy/Torch/CUDA 随机种子。
+def seed_everything(seed: int) -> int:
+    """Seed Python, NumPy, PyTorch and CUDA for reproducible runs.
+
+    Also sets ``PYTHONHASHSEED``, enables cuDNN deterministic algorithms and
+    disables cuDNN autotuning benchmark.
 
     Args:
-        seed: 随机种子。
+        seed: Non-negative random seed.
 
     Returns:
-        实际使用的种子。
+        The seed that was set.
     """
     random.seed(seed)
     np.random.seed(seed)
@@ -30,30 +33,39 @@ def seed_everything(seed):
 
 
 class AverageMeter:
-    """滑动窗口均值统计。"""
+    """Running sample-weighted average accumulator."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.total = 0.0
         self.count = 0
 
-    def update(self, value, n=1):
+    def update(self, value: float, n: int = 1) -> None:
+        """Accumulate ``value`` with sample weight ``n``.
+
+        Args:
+            value: Mean metric value over the batch of size ``n``.
+            n: Number of samples in the batch.
+        """
         self.total += float(value) * n
         self.count += n
 
     @property
-    def avg(self):
+    def avg(self) -> float:
+        """Weighted average so far (0.0 when no samples seen)."""
         return self.total / self.count if self.count else 0.0
 
 
-def get_logger(name, log_file=None):
-    """构建同时输出到控制台与文件的 logger。
+def get_logger(
+    name: str, log_file: str | Path | None = None
+) -> logging.Logger:
+    """Build a logger writing UTF-8 to console and optionally to a file.
 
     Args:
-        name: logger 名称。
-        log_file: 日志文件路径，None 表示只输出到控制台。
+        name: Logger name (existing handlers are replaced to avoid duplicates).
+        log_file: Optional file path for UTF-8 log output.
 
     Returns:
-        logging.Logger 实例。
+        Configured ``logging.Logger`` instance.
     """
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
