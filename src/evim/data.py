@@ -7,11 +7,48 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets, transforms
 
 from evim.cifar_tar import CIFAR100Tar, CIFAR100TarDataset
+
+
+def compute_normalization_stats(
+    images_uint8: np.ndarray, indices: list[int] | np.ndarray
+) -> tuple[list[float], list[float]]:
+    """Compute per-channel RGB mean and std on training indices only.
+
+    CIFAR-100 raw rows have shape (N, 3072) laid out as 1024 R, 1024 G,
+    1024 B values, so they must be reshaped to (N, 3, 32, 32) before
+    averaging over spatial dimensions (never ``reshape(-1, 3)``).
+
+    Args:
+        images_uint8: Raw image array of shape (N, 3072) or (N, 3, 32, 32).
+        indices: Training sample indices used to fit statistics (only train
+            split indices may be passed; never val or test indices).
+
+    Returns:
+        Tuple ``(mean, std)`` of three-element lists in R, G, B order. ``std``
+        is the population standard deviation across selected pixels.
+
+    Raises:
+        ValueError: If ``indices`` is empty or image layout is unsupported.
+    """
+    if len(indices) == 0:
+        raise ValueError("indices must be non-empty for normalization stats")
+    selected = np.asarray(images_uint8)[indices]
+    if selected.ndim == 2 and selected.shape[1] == 3072:
+        chw = selected.reshape(-1, 3, 32, 32)
+    elif selected.ndim == 4 and selected.shape[1] == 3:
+        chw = selected
+    else:
+        raise ValueError(f"unsupported image shape: {selected.shape}")
+    sample = chw.astype(np.float32) / 255.0
+    mean = sample.mean(axis=(0, 2, 3)).tolist()
+    std = sample.std(axis=(0, 2, 3)).tolist()
+    return mean, std
 
 
 def load_split(split_path):
