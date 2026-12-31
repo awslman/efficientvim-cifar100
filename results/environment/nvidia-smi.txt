@@ -1,0 +1,18 @@
+$ C:\Windows\System32\nvidia-smi.exe
+# exit code: 255 (nvidia-smi.exe failed in this shell session)
+# stdout:
+Failed to initialize NVML: Unknown Error
+
+# stderr:
+
+
+# Honest fallback: real telemetry below was queried through NVML shared library
+# (nvml.dll, nvmlInit_v2 returned 0). See nvml-api.txt and environment-snapshot.txt.
+NVML API (via ctypes nvml.dll) query at 2027-01-01T01:19:55
+driver_version: 591.86
+cuda_driver_version_raw: 13010
+device_0_name: NVIDIA GeForce RTX 4060 Laptop GPU
+memory_total_MiB: 8188.0
+memory_used_MiB: 2090.1
+memory_free_MiB: 6097.9
+compute_capability: (8, 9)
