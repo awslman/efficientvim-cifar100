@@ -1,10 +1,21 @@
 """EfficientViM building blocks adapted from official EfficientViM utils.
 
-Adapted from https://github.com/mlvlab/EfficientViM
-(``classification/models/utils.py``), MIT License. Local changes: ``Stem``
-``stem_strides`` parameter supporting CIFAR-100 ``(2, 2)`` strides with hidden
-width ``dim // 4``, plus Ruff formatting and type annotations (see
-``efficientvim.py`` header and ``docs/repo-audit.md`` for commit details).
+Source: https://github.com/mlvlab/EfficientViM
+File: classification/models/utils.py
+File SHA256: 367c4d7d308d1c5981dd91d95c51110944547ef0c2edf5259df19c942f1546ce
+Upstream commit: 304340cb9c339b61669250d058525c9cdadd5e93
+Upstream commit date: 2025-04-22 (branch main)
+License: MIT License, Copyright (c) 2024 MLVLab
+Full license text: LICENSES/EfficientViM-LICENSE.txt
+
+Local modifications relative to upstream:
+1. ``Stem`` gained ``stem_strides`` parameter: official ``(2, 2, 2, 2)`` branch
+   unchanged; added course ``(2, 2)`` branch with channel sequence
+   ``in_dim -> dim//4 -> dim`` (instead of 4-stage ``dim//8 -> dim//4 -> dim//2
+   -> dim``).
+2. ``super()`` Python 3 style, Ruff 79-column formatting, type annotations
+   and Google-style docstrings. All module names, parameter shapes and
+   forward formulas are unchanged.
 """
 
 import torch

@@ -1,0 +1,18 @@
+generated_at: 2027-01-01T00:29:12
+python: 3.13.9
+torch: 2.7.1+cu118, cuda_available: True
+timm: 1.0.9
+=== course M1 minimal forward ===
+course M1 config: embed_dim=[128,192,320], depths=[2,2,2], state_dim=[49,25,9], stem_strides=(2, 2)
+input: (2, 3, 32, 32) -> patch_embed: (2, 128, 8, 8)
+stage0: input=(2, 128, 8, 8), x_out(pre-downsample)=(2, 128, 8, 8), x_next(post-downsample)=(2, 192, 4, 4), h(last block hidden)=(2, 128, 49) [last dim=state_dim, NOT spatial size], after LN1D+GAP1d=(2, 128)
+stage1: input=(2, 192, 4, 4), x_out(pre-downsample)=(2, 192, 4, 4), x_next(post-downsample)=(2, 320, 2, 2), h(last block hidden)=(2, 192, 25) [last dim=state_dim, NOT spatial size], after LN1D+GAP1d=(2, 192)
+stage2: input=(2, 320, 2, 2), x_out(pre-downsample)=(2, 320, 2, 2), x_next(post-downsample)=(2, 320, 2, 2), h(last block hidden)=(2, 320, 9) [last dim=state_dim, NOT spatial size], after LN1D+GAP1d=(2, 320)
+head4 input: final x=(2, 320, 2, 2) -> LN2D+GAP2d=(2, 320)
+final logits shape: (2, 100) (num_classes=100); manual 4-head fusion matches model.forward (atol=1e-5)
+course M1 (stem_strides=(2,2), classes=100) params: 5752226
+=== official vs local state_dict audit ===
+note: fvcore not installed; stubbed empty fvcore.nn.flop_count ONLY to import official module for param/state_dict audit (no FLOPs computed via fvcore).
+official M1(1000 classes) params=6679458; local stem(2,2,2,2) params=6679458
+state_dict comparison: keys=307, key_diffs=0, shape_mismatches=0
+official M1(100 classes, official stem) params=5811858

@@ -1,6 +1,7 @@
 # P1 EfficientViM（CIFAR-100）实验计划
 
-> 依据：指导书 p5–p6；官方仓库 mlvlab/EfficientViM；本机 spike（见工作区 docs/p1-spike-report.md）。
+> 依据：指导书 p5–p6；官方仓库 mlvlab/EfficientViM；本机可行性验证（见仓库内 [`docs/spike-report.md`](spike-report.md)）。
+> 选题变更说明：课程最初封面模板/立项计划按项目 4（P4，Uncertainty Weighted Gradients 校准）拟定（见外层旧 `project-plan.md` 与归档的 [`docs/topic-selection.md`](topic-selection.md)）；2026-12-12 按事先约定的“2 小时内跑通最小前向即换 P1”判定规则完成纯 PyTorch spike 并判定 GO（见 [`docs/spike-report.md`](spike-report.md)），确认官方模型不需要 `mamba-ssm`/`causal-conv1d` CUDA 扩展，遂改选项目 1（P1，EfficientViM）并同步修改封面论文题目为 EfficientViM 复现报告。
 > 范围：只做 CIFAR-100 主实验，不做 Tiny-ImageNet 扩展。
 
 ## 1. 目标与假设
