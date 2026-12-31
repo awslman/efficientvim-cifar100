@@ -1,21 +1,28 @@
 """EfficientViM model architecture (course-adapted implementation).
 
-Adapted from https://github.com/mlvlab/EfficientViM
-(``classification/models/EfficientViM.py`` and ``utils.py``), MIT License.
-Exact upstream commit SHA and license text are recorded in
-``docs/repo-audit.md`` and ``LICENSES/EfficientViM-LICENSE.txt``.
+Source: https://github.com/mlvlab/EfficientViM
+File: classification/models/EfficientViM.py
+File SHA256: c8f1830473b0d6d410fc9345840ea963720964c04a35ee1290fb462772382444
+Upstream commit: 304340cb9c339b61669250d058525c9cdadd5e93
+Upstream commit date: 2025-04-22 (branch main)
+License: MIT License, Copyright (c) 2024 MLVLab
+Full license text: LICENSES/EfficientViM-LICENSE.txt
 
-Local modifications for this course project:
-1. Added ``stem_strides`` support in ``Stem`` so CIFAR-100 32x32 inputs use
-   ``(2, 2)`` (4x downsampling) instead of the official 16x ``(2, 2, 2, 2)``;
-   the ``(2, 2)`` stem uses hidden width ``dim // 4`` rather than ``dim // 8``.
-2. Forwarded ``stem_strides`` through the model constructors.
-3. Formatted with Ruff, added type annotations and Google-style docstrings.
-4. Removed the unused fvcore-based ``flops()`` helper (FLOPs are counted
-   uniformly via ``evim.efficiency.count_flops``) and removed timm global
-   ``@register_model`` side effects in favor of ``evim.models.build_model``.
-5. Renamed factory functions to PEP 8 ``efficientvim_m*`` and rejected
-   ``pretrained=True`` (this course reproduces training from scratch only).
+Local modifications relative to upstream:
+1. ``stem_strides`` plumbed through constructors; course CIFAR setting uses
+   ``(2, 2)`` (4x downsampling) instead of official ``(2, 2, 2, 2)`` (16x).
+   In ``Stem`` the ``(2, 2)`` branch uses hidden channels ``dim // 4`` (=32)
+   rather than an exact halving of official width progression (official first
+   conv width is ``dim // 8`` = 16).
+2. Factories renamed to PEP 8 ``efficientvim_m1``..``efficientvim_m4`` (config
+   model keys remain ``efficientvim_m1`` etc.); ``pretrained=True`` raises
+   ``ValueError`` (course reproduces from scratch only).
+3. Removed unused fvcore-based ``flops()`` method (FLOPs counted solely via
+   ``evim.efficiency.count_flops`` / ``FlopCounterMode``) and removed timm
+   ``@register_model`` global registry side effects.
+4. Ruff formatting at 79 columns, type annotations and Google-style docstrings;
+   ``HSMSSD`` math and module names kept identical to upstream (verified:
+   307/307 state_dict keys match upstream with stem_strides=(2,2,2,2)).
 """
 
 import math
