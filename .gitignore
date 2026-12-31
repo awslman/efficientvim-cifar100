@@ -1,4 +1,11 @@
 # Python
+~$*
+*.tmp
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
 __pycache__/
 pytest-cache-files-*/
 *.py[cod]
