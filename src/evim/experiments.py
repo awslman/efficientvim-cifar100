@@ -34,12 +34,5 @@ MAIN_MATRIX: tuple[ExperimentSpec, ...] = (
     ),
 )
 
-# 主方法 v1 学习率敏感性探针（仅 seed 0，val 选择）
-EVIM_LR_PROBE_MATRIX: tuple[ExperimentSpec, ...] = (
-    ExperimentSpec("evim_m1_lr3e4", "configs/cifar100_evim_lr3e4.yaml", (0,)),
-    ExperimentSpec("evim_m1_lr2e3", "configs/cifar100_evim_lr2e3.yaml", (0,)),
-)
-
-# ISS-09 增强方案：基线与 Evim 同等 lr 搜索预算的 seed-0 val 探针配置
-# （对应 YAML 文件在实验阶段生成，统一使用矩阵输出根目录隔离）
-BASELINE_LR_PROBE_MODELS: tuple[str, ...] = ("resnet18", "mobilenetv3")
+# ISS-09 等预算探针的主配置 key（基于主配置派生，只改 lr/seed/输出目录）
+LR_PROBE_MODEL_KEYS: tuple[str, ...] = ("evim_m1", "resnet18", "mobilenetv3")

@@ -1,10 +1,22 @@
-﻿# Training launcher: no non-ASCII literals, paths built at runtime.
+# Training launcher (ASCII only to avoid PowerShell 5.1 encoding issues).
+# Uses active python / repo .venv; override via -PythonExe or EVIM_PYTHON.
+param(
+    [string]$PythonExe = "",
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$ExtraArgs
+)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
-$torchEnv = Join-Path $root "..\_spike\.torch_env"
-$env:PYTHONPATH = "$root\src;$torchEnv"
-$python = "D:\anaconda3\python.exe"
-Write-Output "train start: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-& $python scripts\run_matrix.py --skip-done 2>&1 | Tee-Object -FilePath results\run_all.log
-Write-Output "train end: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+if (-not $PythonExe) { $PythonExe = $env:EVIM_PYTHON }
+if (-not $PythonExe -and (Test-Path (Join-Path $root ".venv\Scripts\python.exe"))) {
+    $PythonExe = Join-Path $root ".venv\Scripts\python.exe"
+}
+if (-not $PythonExe) { $PythonExe = "python" }
+
+Write-Output "train start: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') using $PythonExe"
+& $PythonExe scripts\run_matrix.py --skip-done @ExtraArgs
+$code = $LASTEXITCODE
+Write-Output "train exit code: $code at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+exit $code

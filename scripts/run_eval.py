@@ -1,44 +1,58 @@
-"""对全部 run 做测试集评估（每个 commit 一次）。
+"""对冻结 commit 后的全部主实验 run 做一次性测试集评估。
 
-测试集只评一次：每个 run 的 checkpoint 只评估一次，结果写入 test_metrics.json。
+用法：
+    python scripts/run_eval.py --frozen-commit <commit SHA>
+        --output-root results/runs_v2
 """
 
-import subprocess
+import argparse
+from pathlib import Path
 
 from evim import evaluate
-
-CONFIGS = [
-    ("resnet18", "configs/cifar100_resnet18.yaml"),
-    ("resnet18_w65", "configs/cifar100_resnet18_w65.yaml"),
-    ("evim_m1", "configs/cifar100_efficientvim_m1.yaml"),
-    ("evim_m1_ablate_hsm", "configs/cifar100_evim_ablate_hsm.yaml"),
-    ("mobilenetv3", "configs/cifar100_mobilenetv3.yaml"),
-    ("mobilenetv3_large", "configs/cifar100_mobilenetv3_large.yaml"),
-]
+from evim.config import load_config
+from evim.experiments import MAIN_MATRIX
 
 
-def main():
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    print("frozen commit:", commit, flush=True)
-    for name, config_path in CONFIGS:
-        for seed in (0, 1, 2):
-            print(f"评估 {name} seed={seed}", flush=True)
-            evaluate.main(
-                [
-                    "--config",
-                    config_path,
-                    "--seed",
-                    str(seed),
-                    "--frozen-commit",
-                    commit,
-                ]
+def main() -> None:
+    """Evaluate all matrix runs against an explicit frozen commit."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--frozen-commit",
+        required=True,
+        help="explicit frozen commit SHA (must equal current git HEAD)",
+    )
+    parser.add_argument(
+        "--output-root",
+        default=None,
+        help="override runs root (<root>/<key>/seed<s>)",
+    )
+    parser.add_argument("--only", default=None)
+    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--allow-dirty", action="store_true")
+    args = parser.parse_args()
+
+    for spec in MAIN_MATRIX:
+        if args.only and args.only not in spec.key:
+            continue
+        for seed in spec.seeds:
+            overrides: dict = {"seed": seed}
+            if args.output_root:
+                overrides["output_dir"] = str(
+                    Path(args.output_root) / spec.key
+                )
+            cfg = load_config(spec.config_path, overrides)
+            print(
+                f"evaluate {spec.key} seed={seed} "
+                f"at commit {args.frozen_commit}",
+                flush=True,
             )
-    print("全部测试评估完成", flush=True)
+            evaluate.run_evaluation(
+                cfg,
+                frozen_commit=args.frozen_commit,
+                overwrite=args.overwrite,
+                allow_dirty=args.allow_dirty,
+            )
+    print("all frozen test evaluations finished", flush=True)
 
 
 if __name__ == "__main__":
