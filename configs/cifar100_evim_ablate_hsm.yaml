@@ -14,4 +14,4 @@ warmup_epochs: 5
 label_smoothing: 0.1
 amp: true
 seed: 0
-output_dir: results/raw/evim_m1_ablate_hsm
+output_dir: results/runs_v2/evim_m1_ablate_hsm

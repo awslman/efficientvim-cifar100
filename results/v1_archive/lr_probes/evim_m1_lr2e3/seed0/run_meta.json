@@ -1,0 +1,8 @@
+{
+  "commit": "9c6a169e0f7f575584047fc400d9b829765d42b4",
+  "command": "scripts\\run_lr_search.py",
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "seed": 0
+}
