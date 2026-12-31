@@ -1,28 +1,29 @@
-"""训练入口与评估函数。"""
+"""训练入口：配置化训练、完整断点保存/恢复与验证集模型选择。"""
 
 import argparse
 import json
 import math
+import os
+import platform
+import random
 import subprocess
-import sys
 import time
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 import torch
+import yaml
 from torch import nn
 
-from evim.config import load_config
+from evim.config import load_config, validate_config
 from evim.data import build_datasets, build_loaders
-from evim.models import build_model
+from evim.models import build_model_from_config
 from evim.utils import AverageMeter, get_logger, seed_everything
 
 
-def git_commit():
-    """返回当前 git commit。
-
-    Returns:
-        commit 哈希，失败返回 None。
-    """
+def git_commit() -> str | None:
+    """Return current git HEAD commit SHA, or None if unavailable."""
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"],
         capture_output=True,
@@ -32,36 +33,25 @@ def git_commit():
     return result.stdout.strip() or None
 
 
-def build_optimizer(model, config):
-    """构建 AdamW 优化器。
-
-    Args:
-        model: 模型。
-        config: 配置字典。
-
-    Returns:
-        torch.optim.AdamW。
-    """
+def build_optimizer(
+    model: nn.Module, config: dict[str, Any]
+) -> torch.optim.Optimizer:
+    """Build AdamW optimizer from validated config."""
     return torch.optim.AdamW(
         model.parameters(),
-        lr=config["lr"],
-        weight_decay=config["weight_decay"],
+        lr=float(config["lr"]),
+        weight_decay=float(config["weight_decay"]),
     )
 
 
-def build_scheduler(optimizer, epochs, warmup_epochs):
-    """构建 warmup + cosine 调度器。
+def build_scheduler(
+    optimizer: torch.optim.Optimizer,
+    epochs: int,
+    warmup_epochs: int,
+) -> torch.optim.lr_scheduler.LambdaLR:
+    """Build linear-warmup + cosine-annealing LambdaLR scheduler."""
 
-    Args:
-        optimizer: 优化器。
-        epochs: 总轮数。
-        warmup_epochs: 预热轮数。
-
-    Returns:
-        LambdaLR 调度器。
-    """
-
-    def lr_lambda(epoch):
+    def lr_lambda(epoch: int) -> float:
         if epoch < warmup_epochs:
             return (epoch + 1) / max(1, warmup_epochs)
         progress = (epoch - warmup_epochs) / max(1, epochs - warmup_epochs)
@@ -71,21 +61,17 @@ def build_scheduler(optimizer, epochs, warmup_epochs):
 
 
 def train_one_epoch(
-    model, loader, criterion, optimizer, scaler, device, amp_enabled
-):
-    """训练一个 epoch。
+    model: nn.Module,
+    loader: Any,
+    criterion: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scaler: Any,
+    device: torch.device,
+    amp_enabled: bool,
+) -> tuple[float, float]:
+    """Train one epoch and return ``(avg_loss, top1_accuracy)``.
 
-    Args:
-        model: 模型。
-        loader: 训练 DataLoader。
-        criterion: 损失函数。
-        optimizer: 优化器。
-        scaler: GradScaler 或 None。
-        device: 设备。
-        amp_enabled: 是否启用 AMP。
-
-    Returns:
-        (平均损失, 准确率)。
+    Only train loader batches are iterated; test data is never touched here.
     """
     model.train()
     loss_meter, correct, total = AverageMeter(), 0, 0
@@ -110,18 +96,13 @@ def train_one_epoch(
 
 
 @torch.no_grad()
-def evaluate_model(model, loader, criterion, device):
-    """评估模型。
-
-    Args:
-        model: 模型。
-        loader: 评估 DataLoader。
-        criterion: 损失函数。
-        device: 设备。
-
-    Returns:
-        字典：loss、acc。
-    """
+def evaluate_model(
+    model: nn.Module,
+    loader: Any,
+    criterion: nn.Module,
+    device: torch.device,
+) -> dict[str, float]:
+    """Evaluate model on a loader (used for val metrics and final metrics)."""
     model.eval()
     loss_meter, correct, total = AverageMeter(), 0, 0
     for images, labels in loader:
@@ -135,69 +116,155 @@ def evaluate_model(model, loader, criterion, device):
     return {"loss": loss_meter.avg, "acc": correct / max(1, total)}
 
 
-def run_training(config, output_dir=None):
-    """执行完整训练流程。
+def _atomic_torch_save(state: dict[str, Any], path: Path) -> None:
+    """Write checkpoint atomically via a temporary sibling file."""
+    tmp_path = path.with_name(path.name + ".tmp")
+    torch.save(state, tmp_path)
+    os.replace(tmp_path, path)
+
+
+def _rng_states() -> dict[str, Any]:
+    """Capture Python, NumPy and Torch (plus CUDA) RNG states."""
+    states: dict[str, Any] = {
+        "python": random.getstate(),
+        "numpy": np.random.get_state(),
+        "torch": torch.get_rng_state(),
+    }
+    if torch.cuda.is_available():
+        states["cuda"] = torch.cuda.get_rng_state_all()
+    return states
+
+
+def _restore_rng_states(states: dict[str, Any]) -> None:
+    """Restore RNG states captured by ``_rng_states``."""
+    random.setstate(states["python"])
+    np.random.set_state(states["numpy"])
+    torch.set_rng_state(states["torch"].cpu())
+    if torch.cuda.is_available() and states.get("cuda") is not None:
+        torch.cuda.set_rng_state_all([s.cpu() for s in states["cuda"]])
+
+
+def _resolve_resume_path(
+    resume: str | Path | bool | None, run_dir: Path
+) -> Path | None:
+    if resume is None or resume is False:
+        return None
+    if isinstance(resume, str | Path) and str(resume) not in ("", "."):
+        return Path(resume)
+    return run_dir / "last.pt"
+
+
+def _write_metrics(
+    run_dir: Path,
+    history: list[dict[str, Any]],
+    epoch_times: list[float],
+    best_acc: float,
+) -> None:
+    """Persist partial/full history and summary to ``metrics.json``."""
+    total_s = sum(epoch_times)
+    summary = {
+        "best_val_acc": round(best_acc, 4),
+        "epochs": len(history),
+        "total_s": round(total_s, 1),
+        "mean_epoch_s": round(total_s / max(1, len(epoch_times)), 1),
+    }
+    (run_dir / "metrics.json").write_text(
+        json.dumps({"history": history, "summary": summary}, indent=2),
+        encoding="utf-8",
+    )
+
+
+def run_training(
+    config: dict[str, Any],
+    output_dir: str | Path | None = None,
+    resume: str | Path | bool | None = None,
+    config_file: str | Path | None = None,
+) -> Path:
+    """Run training loop, selecting ``best.pt`` by best validation Top-1.
 
     Args:
-        config: 配置字典。
-        output_dir: 输出目录覆盖。
+        config: Configuration dict (validated internally).
+        output_dir: Optional output root override.
+        resume: ``True`` resumes ``run_dir/last.pt``, or pass a checkpoint
+            checkpoint; restores model, optimizer, scheduler, scaler, best
+            metric, history and RNG states.
+        config_file: Original YAML config path, recorded in ``run_meta.json``
+            for traceable reproduction commands.
 
     Returns:
-        运行目录 Path。
+        Run directory ``output_dir/seed{seed}``.
     """
-    seed = int(config["seed"])
+    overrides = (
+        {"output_dir": str(output_dir)} if output_dir is not None else None
+    )
+    cfg = validate_config(config, overrides)
+    if resume is not None:
+        cfg["resume"] = str(resume) if isinstance(resume, Path) else resume
+
+    seed = int(cfg["seed"])
     seed_everything(seed)
-    if output_dir is not None:
-        config["output_dir"] = str(output_dir)
-    run_dir = Path(config["output_dir"]) / f"seed{seed}"
+    run_dir = Path(cfg["output_dir"]) / f"seed{seed}"
     run_dir.mkdir(parents=True, exist_ok=True)
     logger = get_logger("evim.train", run_dir / "train.log")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     datasets_ = build_datasets(
-        config["data_root"], config["split_file"], config["stats_file"]
+        cfg["data_root"], cfg["split_file"], cfg["stats_file"]
     )
     train_loader, val_loader, _ = build_loaders(
-        datasets_, int(config["batch_size"]), int(config.get("num_workers", 0))
+        datasets_, int(cfg["batch_size"]), int(cfg["num_workers"])
     )
 
-    model_kwargs = {}
-    if "stem_strides" in config:
-        model_kwargs["stem_strides"] = tuple(config["stem_strides"])
-    if "width" in config:
-        model_kwargs["width"] = config["width"]
-    model = build_model(
-        config["model"], num_classes=int(config["num_classes"]), **model_kwargs
+    model = build_model_from_config(cfg).to(device)
+    criterion = nn.CrossEntropyLoss(
+        label_smoothing=float(cfg["label_smoothing"])
     )
-    if config.get("ablate_hsm"):
-        from evim.models.ablation import replace_hsm
-
-        replaced = replace_hsm(model)
-        logger.info("已替换 %d 个 HSM 模块为等容量卷积（消融）", replaced)
-    model = model.to(device)
-
-    criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])
-    optimizer = build_optimizer(model, config)
-    scheduler = build_scheduler(
-        optimizer, int(config["epochs"]), int(config["warmup_epochs"])
-    )
-
-    amp_enabled = bool(config.get("amp", False)) and device.type == "cuda"
+    optimizer = build_optimizer(model, cfg)
+    epochs = int(cfg["epochs"])
+    scheduler = build_scheduler(optimizer, epochs, int(cfg["warmup_epochs"]))
+    amp_enabled = bool(cfg["amp"]) and device.type == "cuda"
     scaler = (
-        torch.amp.GradScaler("cuda", enabled=amp_enabled)
-        if amp_enabled
-        else None
+        torch.amp.GradScaler("cuda", enabled=True) if amp_enabled else None
     )
 
-    # 产物保存
-    (run_dir / "config.yaml").write_text(
-        json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    history = []
+    with (run_dir / "config.yaml").open("w", encoding="utf-8") as handle:
+        yaml.safe_dump(cfg, handle, sort_keys=False, allow_unicode=True)
+
+    history: list[dict[str, Any]] = []
+    epoch_times: list[float] = []
     best_acc = 0.0
-    epoch_times = []
+    start_epoch = 0
 
-    for epoch in range(int(config["epochs"])):
+    resume_path = _resolve_resume_path(cfg.get("resume"), run_dir)
+    if resume_path is not None:
+        if not resume_path.exists():
+            raise FileNotFoundError(
+                f"resume checkpoint not found: {resume_path}"
+            )
+        # last.pt 为本地自产可信文件，包含 numpy RNG 状态对象
+        state = torch.load(
+            resume_path, map_location=device, weights_only=False
+        )
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(state["optimizer"])
+        scheduler.load_state_dict(state["scheduler"])
+        if scaler is not None and state.get("scaler") is not None:
+            scaler.load_state_dict(state["scaler"])
+        best_acc = float(state["best_acc"])
+        history = list(state["history"])
+        epoch_times = list(state["epoch_times"])
+        start_epoch = int(state["epoch"]) + 1
+        _restore_rng_states(state["rng_states"])
+        if start_epoch >= epochs:
+            raise ValueError(
+                f"checkpoint finished {start_epoch} epochs >= epochs={epochs}"
+            )
+        logger.info("从 %s 恢复训练，起始 epoch=%d", resume_path, start_epoch)
+
+    max_mem_so_far = 0.0
+    for epoch in range(start_epoch, epochs):
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats()
         start = time.perf_counter()
         train_loss, train_acc = train_one_epoch(
             model,
@@ -212,7 +279,8 @@ def run_training(config, output_dir=None):
         scheduler.step()
         epoch_time = time.perf_counter() - start
         epoch_times.append(epoch_time)
-        record = {
+
+        record: dict[str, Any] = {
             "epoch": epoch,
             "train_loss": round(train_loss, 4),
             "train_acc": round(train_acc, 4),
@@ -221,52 +289,78 @@ def run_training(config, output_dir=None):
             "lr": optimizer.param_groups[0]["lr"],
             "epoch_s": round(epoch_time, 1),
         }
+        if device.type == "cuda":
+            epoch_peak = torch.cuda.max_memory_allocated() / 2**20
+            record["peak_mem_MiB"] = round(epoch_peak, 1)
+            max_mem_so_far = max(max_mem_so_far, epoch_peak)
+
         history.append(record)
         if val["acc"] > best_acc:
             best_acc = val["acc"]
-            torch.save(
+            _atomic_torch_save(
                 {
                     "model": model.state_dict(),
                     "epoch": epoch,
                     "val_acc": best_acc,
+                    "config": cfg,
                 },
                 run_dir / "best.pt",
             )
+
+        _atomic_torch_save(
+            {
+                "model": model.state_dict(),
+                "optimizer": optimizer.state_dict(),
+                "scheduler": scheduler.state_dict(),
+                "scaler": scaler.state_dict() if scaler is not None else None,
+                "epoch": epoch,
+                "best_acc": best_acc,
+                "history": history,
+                "epoch_times": epoch_times,
+                "rng_states": _rng_states(),
+            },
+            run_dir / "last.pt",
+        )
+        _write_metrics(run_dir, history, epoch_times, best_acc)
         logger.info(
             "epoch %d/%d train_loss=%.4f train_acc=%.4f "
             "val_loss=%.4f val_acc=%.4f %.1fs",
             epoch + 1,
-            config["epochs"],
+            epochs,
             train_loss,
             train_acc,
             val["loss"],
             val["acc"],
             epoch_time,
         )
-        if device.type == "cuda":
-            record["peak_mem_MiB"] = round(
-                torch.cuda.max_memory_allocated() / 2**20, 1
-            )
 
-    torch.save({"model": model.state_dict()}, run_dir / "last.pt")
-    summary = {
-        "best_val_acc": round(best_acc, 4),
-        "epochs": int(config["epochs"]),
-        "total_s": round(sum(epoch_times), 1),
-        "mean_epoch_s": round(sum(epoch_times) / len(epoch_times), 1),
-    }
-    (run_dir / "metrics.json").write_text(
-        json.dumps({"history": history, "summary": summary}, indent=2),
-        encoding="utf-8",
+    if max_mem_so_far > 0.0:
+        metrics_data = json.loads(
+            (run_dir / "metrics.json").read_text(encoding="utf-8")
+        )
+        metrics_data["summary"]["peak_mem_MiB"] = round(max_mem_so_far, 1)
+        (run_dir / "metrics.json").write_text(
+            json.dumps(metrics_data, indent=2), encoding="utf-8"
+        )
+
+    cmd = (
+        f"python -m evim.cli train --config {config_file} --seed {seed}"
+        if config_file
+        else f"run_training(model={cfg['model']!r}, seed={seed})"
     )
     meta = {
         "commit": git_commit(),
-        "command": " ".join(sys.argv),
+        "command": cmd,
+        "python": platform.python_version(),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
-        "gpu": torch.cuda.get_device_name(0)
-        if torch.cuda.is_available()
-        else "cpu",
+        "cudnn": torch.backends.cudnn.version(),
+        "amp": amp_enabled,
+        "gpu": (
+            torch.cuda.get_device_name(0)
+            if torch.cuda.is_available()
+            else "cpu"
+        ),
         "seed": seed,
     }
     (run_dir / "run_meta.json").write_text(
@@ -276,20 +370,32 @@ def run_training(config, output_dir=None):
     return run_dir
 
 
-def main(argv=None):
-    """命令行入口。"""
+def main(argv: list[str] | None = None) -> None:
+    """CLI entry point for training."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--output-dir", default=None)
+    parser.add_argument(
+        "--resume",
+        nargs="?",
+        const=True,
+        default=None,
+        help="resume from last.pt (no value) or given checkpoint path",
+    )
     args = parser.parse_args(argv)
-    config = load_config(args.config)
-    if args.seed is not None:
-        config["seed"] = args.seed
-    if args.epochs is not None:
-        config["epochs"] = args.epochs
-    run_training(config, args.output_dir)
+    overrides = {
+        "seed": args.seed,
+        "epochs": args.epochs,
+        "output_dir": args.output_dir,
+    }
+    config = load_config(args.config, overrides)
+    run_training(
+        config,
+        resume=args.resume,
+        config_file=args.config,
+    )
 
 
 if __name__ == "__main__":
