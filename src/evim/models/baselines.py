@@ -1,19 +1,24 @@
-"""CIFAR-100 基线：CIFAR 版 ResNet-18 与 MobileNetV3-Small。"""
+"""CIFAR-100 基线模型：ResNet-18、MobileNetV3-Small / Large 与模型注册表。"""
 
+from typing import Any
+
+import timm
+import torch
 import torch.nn as nn
-
-try:
-    import timm
-except ImportError:  # pragma: no cover - 仅 MobileNetV3 需要
-    timm = None
 
 
 class BasicBlock(nn.Module):
-    """ResNet 基本残差块。"""
+    """ResNet basic residual block with two 3x3 convolutions.
+
+    Args:
+        in_planes: Input channels.
+        planes: Output / bottleneck channels.
+        stride: Stride of the first convolution.
+    """
 
     expansion = 1
 
-    def __init__(self, in_planes, planes, stride=1):
+    def __init__(self, in_planes: int, planes: int, stride: int = 1) -> None:
         super().__init__()
         self.conv1 = nn.Conv2d(
             in_planes,
@@ -25,7 +30,12 @@ class BasicBlock(nn.Module):
         )
         self.bn1 = nn.BatchNorm2d(planes)
         self.conv2 = nn.Conv2d(
-            planes, planes, kernel_size=3, stride=1, padding=1, bias=False
+            planes,
+            planes,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            bias=False,
         )
         self.bn2 = nn.BatchNorm2d(planes)
         self.relu = nn.ReLU(inplace=True)
@@ -33,12 +43,17 @@ class BasicBlock(nn.Module):
         if stride != 1 or in_planes != planes:
             self.shortcut = nn.Sequential(
                 nn.Conv2d(
-                    in_planes, planes, kernel_size=1, stride=stride, bias=False
+                    in_planes,
+                    planes,
+                    kernel_size=1,
+                    stride=stride,
+                    bias=False,
                 ),
                 nn.BatchNorm2d(planes),
             )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply residual block on input feature map."""
         out = self.relu(self.bn1(self.conv1(x)))
         out = self.bn2(self.conv2(out))
         out = out + self.shortcut(x)
@@ -46,9 +61,14 @@ class BasicBlock(nn.Module):
 
 
 class ResNet18CIFAR(nn.Module):
-    """CIFAR 版 ResNet-18：3x3 stem、无 maxpool、首层不降采样。"""
+    """CIFAR-style ResNet-18: 3x3 stem, no maxpool, first stage stride 1.
 
-    def __init__(self, num_classes=100, width=1.0):
+    Args:
+        num_classes: Number of output classes.
+        width: Channel multiplier applied to base widths (64, 128, 256, 512).
+    """
+
+    def __init__(self, num_classes: int = 100, width: float = 1.0) -> None:
         super().__init__()
         base = [
             int(64 * width),
@@ -71,14 +91,17 @@ class ResNet18CIFAR(nn.Module):
         self.pool = nn.AdaptiveAvgPool2d(1)
         self.fc = nn.Linear(base[3], num_classes)
 
-    def _make_layer(self, planes, blocks, stride):
+    def _make_layer(
+        self, planes: int, blocks: int, stride: int
+    ) -> nn.Sequential:
         layers = [BasicBlock(self.in_planes, planes, stride)]
         self.in_planes = planes
         for _ in range(1, blocks):
             layers.append(BasicBlock(planes, planes, 1))
         return nn.Sequential(*layers)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Compute logits (B, 3, 32, 32) -> (B, num_classes)."""
         x = self.stem(x)
         x = self.layer1(x)
         x = self.layer2(x)
@@ -89,55 +112,77 @@ class ResNet18CIFAR(nn.Module):
 
 
 class MobileNetV3SmallCIFAR(nn.Module):
-    """MobileNetV3-Small 的 CIFAR 版：timm 主干 + stem stride=1。"""
+    """MobileNetV3-Small adapted for CIFAR via stride-1 conv stem (timm).
 
-    def __init__(self, num_classes=100, width=1.0):
+    Args:
+        num_classes: Number of output classes.
+        width: Must be 1.0 (timm Small has fixed width multiplier).
+
+    Raises:
+        ValueError: If ``width != 1.0``.
+    """
+
+    def __init__(self, num_classes: int = 100, width: float = 1.0) -> None:
         super().__init__()
-        if timm is None:  # pragma: no cover
-            raise ImportError("timm is required for MobileNetV3SmallCIFAR")
         if width != 1.0:
             raise ValueError(
-                "MobileNetV3-Small 仅支持 width=1.0（timm 无 small_125）"
+                "MobileNetV3-Small only supports width=1.0 (timm)"
             )
         self.net = timm.create_model(
-            "mobilenetv3_small_100", pretrained=False, num_classes=num_classes
+            "mobilenetv3_small_100",
+            pretrained=False,
+            num_classes=num_classes,
         )
         self.net.conv_stem.stride = (1, 1)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Compute logits (B, 3, 32, 32) -> (B, num_classes)."""
         return self.net(x)
 
 
 class MobileNetV3LargeCIFAR(nn.Module):
-    """MobileNetV3-Large 的 CIFAR 版（约 4.3M 参数，等容量对照）。"""
+    """MobileNetV3-Large CIFAR adaptation (~4.33M params capacity control).
 
-    def __init__(self, num_classes=100):
+    Args:
+        num_classes: Number of output classes.
+        width: Must be 1.0 (fixed timm backbone).
+
+    Raises:
+        ValueError: If ``width != 1.0``.
+    """
+
+    def __init__(self, num_classes: int = 100, width: float = 1.0) -> None:
         super().__init__()
-        if timm is None:  # pragma: no cover
-            raise ImportError("timm is required for MobileNetV3LargeCIFAR")
+        if width != 1.0:
+            raise ValueError(
+                "MobileNetV3-Large only supports width=1.0 (timm)"
+            )
         self.net = timm.create_model(
-            "mobilenetv3_large_100", pretrained=False, num_classes=num_classes
+            "mobilenetv3_large_100",
+            pretrained=False,
+            num_classes=num_classes,
         )
         self.net.conv_stem.stride = (1, 1)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Compute logits (B, 3, 32, 32) -> (B, num_classes)."""
         return self.net(x)
 
 
-def build_model(name, num_classes=100, **kwargs):
-    """按名称构建模型。
+def build_model(name: str, num_classes: int = 100, **kwargs: Any) -> nn.Module:
+    """Build a model by registry key.
 
     Args:
-        name: 模型名（如 efficientvim_m1、resnet18_cifar、
-            mobilenetv3_small_cifar 等）。
-        num_classes: 分类数。
-        **kwargs: 透传给模型构造器（如 stem_strides、width）。
+        name: Model key (e.g. ``efficientvim_m1``, ``resnet18_cifar``,
+            ``mobilenetv3_small_cifar``, ``mobilenetv3_large_cifar``).
+        num_classes: Number of output classes.
+        **kwargs: Forwarded constructor kwargs (``stem_strides``, ``width``).
 
     Returns:
-        未初始化的 nn.Module。
+        Instantiated ``nn.Module`` (untrained, ``pretrained=False``).
 
     Raises:
-        ValueError: 未知模型名。
+        ValueError: If ``name`` is not in the model registry.
     """
     from evim.models.efficientvim import (
         efficientvim_m1,

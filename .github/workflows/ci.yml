@@ -25,3 +25,4 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - run: pytest --cov=evim --cov-report=term-missing --cov-fail-under=70

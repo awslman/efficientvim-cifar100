@@ -397,9 +397,13 @@ class EfficientViM(nn.Module):
 
         if self.distillation:
             z_dist = z_dist + weights_dist[3] * self.heads_dist[3](x)
-            if self.training:
-                return torch.stack((z, z_dist), dim=0)
-            return (z + z_dist) / 2
+            z_out: tuple[torch.Tensor, torch.Tensor] | torch.Tensor = (
+                z,
+                z_dist,
+            )
+            if not self.training:
+                z_out = (z + z_dist) / 2
+            return z_out  # type: ignore[return-value]
         return z
 
 
