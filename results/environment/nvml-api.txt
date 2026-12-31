@@ -1,0 +1,8 @@
+NVML API (via ctypes nvml.dll) query at 2027-01-01T01:19:55
+driver_version: 591.86
+cuda_driver_version_raw: 13010
+device_0_name: NVIDIA GeForce RTX 4060 Laptop GPU
+memory_total_MiB: 8188.0
+memory_used_MiB: 2090.1
+memory_free_MiB: 6097.9
+compute_capability: (8, 9)

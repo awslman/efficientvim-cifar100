@@ -1,0 +1,15 @@
+Captured at: 2027-01-01T01:19:58
+OS: Microsoft Windows 11 家庭版 中文版 (build 10.0.26200)
+CPU: Intel(R) Core(TM) i9-14900HX
+RAM_GB: 31.7
+GPU: NVIDIA GeForce RTX 4060 Laptop GPU
+GPU_compute_capability: (8, 9)
+GPU_VRAM_GiB: 8.00
+Driver_version: 591.86
+CUDA_build_version: 11.8
+cuDNN_version: 90100
+Python_version: 3.13.9 (64bit)
+PyTorch_version: 2.7.1+cu118
+Torchvision_version: 0.22.1+cu118
+timm_version: 1.0.9
+git_HEAD_at_snapshot: a100dd06afe614a0d04ec14939613ceec5ce824f
