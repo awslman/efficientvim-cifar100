@@ -12,17 +12,20 @@ from pathlib import Path
 import numpy as np
 
 from evim.cifar_tar import CIFAR100Tar
+from evim.data import compute_normalization_stats
 
 
-def main():
+def main() -> None:
+    """生成 train/val/test 划分 JSON 与全训练子集通道统计量。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default="data/raw")
+    parser.add_argument("--out-dir", default="data/splits")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--val-ratio", type=float, default=0.1)
     args = parser.parse_args()
 
     root = Path(args.root)
-    out_dir = Path("data/splits")
+    out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     tar_path = root / "cifar-100-python.tar.gz"
@@ -41,9 +44,8 @@ def main():
     train_indices = sorted(all_indices[n_val:])
 
     val_targets = train_targets[val_indices]
-    assert set(np.unique(val_targets).tolist()) == set(range(100)), (
-        "val 未覆盖全部类别"
-    )
+    unique_val = set(np.unique(val_targets).tolist())
+    assert unique_val == set(range(100)), "val 未覆盖全部类别"
     assert not set(train_indices) & set(val_indices), "train/val 重叠"
 
     split = {
@@ -56,15 +58,24 @@ def main():
     with split_path.open("w", encoding="utf-8") as handle:
         json.dump(split, handle)
 
-    sample = train_data[train_indices[:5000]].astype(np.float32) / 255.0
-    pixels = sample.reshape(-1, 3)
-    mean = pixels.mean(axis=0).tolist()
-    std = pixels.std(axis=0).tolist()
+    # 使用全部训练子集索引（45,000）估计每通道统计量，不触碰 val/test。
+    mean, std = compute_normalization_stats(train_data, train_indices)
     stats_path = out_dir / "cifar100_stats.json"
     with stats_path.open("w", encoding="utf-8") as handle:
-        json.dump({"mean": mean, "std": std}, handle)
+        json.dump(
+            {
+                "mean": mean,
+                "std": std,
+                "num_samples": len(train_indices),
+                "split_seed": args.seed,
+                "ddof": 0,
+            },
+            handle,
+            indent=2,
+        )
 
     print(f"train={len(train_indices)} val={len(val_indices)} test={n_test}")
+    print(f"mean={mean} std={std}")
     print(f"split -> {split_path}")
     print(f"stats -> {stats_path}")
 
