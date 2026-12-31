@@ -3,7 +3,7 @@
 快速冒烟自检（纯合成数据、纯 CPU 小模型）：
     python scripts/reproduce.py --mode smoke
 
-完整复现（数据划分 -> 训练 -> bench -> 冻结评估 -> 汇总）：
+完整复现（数据划分 -> 训练 -> bench -> 冻结评估 -> 汇总 -> 图表/误差分析）：
     python scripts/reproduce.py --mode full --frozen-commit <SHA>
 """
 
@@ -137,6 +137,8 @@ def run_full(frozen_commit: str, output_root: str) -> None:
         "--runs-root",
         output_root,
         "--load-best",
+        "--out",
+        "results/tables/bench_all.json",
     )
     _run_step(
         "run_eval.py",
@@ -147,6 +149,15 @@ def run_full(frozen_commit: str, output_root: str) -> None:
     )
     _run_step("export_evidence.py", "--runs-root", output_root)
     _run_step("summary.py", "--metrics-dir", "results/metrics")
+    _run_step("make_figures.py")
+    _run_step(
+        "analyze_errors.py",
+        "--metrics-dir",
+        "results/metrics",
+        "--runs-root",
+        output_root,
+    )
+    _run_step("make_architecture_fig.py")
 
 
 def main(argv: list[str] | None = None) -> None:

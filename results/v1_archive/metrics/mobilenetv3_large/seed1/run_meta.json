@@ -1,0 +1,8 @@
+{
+  "commit": "45468c26ea582f6f43c0c7ebc948fc3f45f4287e",
+  "command": "scripts\\run_matrix.py --skip-done",
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "seed": 1
+}

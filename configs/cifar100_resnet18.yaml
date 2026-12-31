@@ -12,4 +12,4 @@ warmup_epochs: 5
 label_smoothing: 0.1
 amp: true
 seed: 0
-output_dir: results/raw/resnet18
+output_dir: results/runs_v2/resnet18

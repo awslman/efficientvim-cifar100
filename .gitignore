@@ -27,3 +27,7 @@ results/checkpoints/
 # 环境
 requirements-lock-versions.txt.bak
 .env
+
+# pytest temp fallback on Windows when TMP points to cwd
+pytest-of-wepro/
+pip-ephem-wheel-cache-*/
