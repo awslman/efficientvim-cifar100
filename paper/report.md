@@ -166,27 +166,14 @@ EfficientViM 的 FLOPs（145.0M）约为 ResNet-18（1110.9M）的 1/7.7，但�
 ### A. 复现命令
 
 ```powershell
-# 环境（从本机 pip 缓存还原，见 scripts/setup_env.py）
 python -m venv .venv
-.venv\Scripts\python.exe scripts\setup_env.py
-
-# 数据与划分
-python scripts/download_data.py --root data/raw
-python scripts/make_splits.py --seed 0
-
-# 训练全部实验
-powershell -File scripts/train_all.ps1
-
-# 效率与评估
-python scripts/run_bench.py
-python scripts/run_eval.py
-python scripts/summary.py
+.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.venv\Scripts\python.exe -m pip install --no-deps -e .
+.venv\Scripts\python.exe scripts\download_data.py
+.venv\Scripts\python.exe scripts\make_splits.py --seed 0
+.venv\Scripts\python.exe scriptsun_matrix.py --skip-done --resume --output-root results/runs_v2
+.venv\Scripts\python.exe scriptsench.py --all --iters 300 --runs-root results/runs_v2 --load-best
+.venv\Scripts\python.exe scriptsun_eval.py --frozen-commit <commit SHA> --output-root results/runs_v2
+.venv\Scripts\python.exe scripts\export_evidence.py --runs-root results/runs_v2
+.venv\Scripts\python.exe scripts\summary.py --metrics-dir results/metrics
 ```
-
-### B. 封面信息（待填）
-
-- 题目：EfficientViM：轻量视觉模型复现与效率分析
-- 小组成员：待填（姓名学号）
-- 专业班级：24计算机**班
-- 指导老师：蓝连涛
-- 开课时间：2026-2027-1

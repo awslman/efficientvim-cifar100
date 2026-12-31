@@ -10,7 +10,7 @@ python -m venv .venv
 .venv/Scripts/pip install -e ".[dev]"
 ```
 
-本机网络较慢时可用 `scripts/setup_env.py` 从 pip 缓存还原（见 docs/p1-project-plan.md）。
+精确锁定依赖见 `requirements-lock.txt`（实验环境安装方式见第 4 节）。
 
 ## 数据
 
@@ -28,7 +28,7 @@ python -m evim.cli train --config configs/cifar100_efficientvim_m1.yaml --seed 0
 ## 评估与效率
 
 ```bash
-python -m evim.cli evaluate --config configs/cifar100_efficientvim_m1.yaml --seed 0
+python -m evim.cli evaluate --config configs/cifar100_efficientvim_m1.yaml --seed 0 --frozen-commit <commit SHA>
 python scripts/bench.py --config configs/cifar100_efficientvim_m1.yaml
 ```
 
