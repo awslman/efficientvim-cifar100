@@ -1,6 +1,7 @@
 """CIFAR-100 数据加载与固定划分。
 
-优先从 data/raw/cifar-100-python.tar.gz 直接读入内存（Windows 解压受限时可用）。
+优先从 data/raw/cifar-100-python.tar.gz 直接读入内存
+（Windows 解压受限时可用）。
 """
 
 import json
@@ -95,9 +96,9 @@ def _build_base(root):
     tar_path = Path(root) / "cifar-100-python.tar.gz"
     if tar_path.exists():
         base = CIFAR100Tar(tar_path)
-        return CIFAR100TarDataset(base.train[b"data"], base.train[b"fine_labels"]), (
-            CIFAR100TarDataset(base.test[b"data"], base.test[b"fine_labels"])
-        )
+        return CIFAR100TarDataset(
+            base.train[b"data"], base.train[b"fine_labels"]
+        ), (CIFAR100TarDataset(base.test[b"data"], base.test[b"fine_labels"]))
     train_full = datasets.CIFAR100(root, train=True, download=False)
     test_full = datasets.CIFAR100(root, train=False, download=False)
     return train_full, test_full

@@ -1,7 +1,8 @@
 """效率基准：参数量、FLOPs、延迟、吞吐、显存峰值。
 
 用法：
-    python scripts/bench.py --config configs/cifar100_efficientvim_m1.yaml --out results/tables/bench_evim.json
+    python scripts/bench.py --config configs/cifar100_efficientvim_m1.yaml
+        --out results/tables/bench_evim.json
 """
 
 import argparse
@@ -11,7 +12,12 @@ from pathlib import Path
 import torch
 
 from evim.config import load_config
-from evim.efficiency import count_flops, count_params, measure_latency, peak_memory
+from evim.efficiency import (
+    count_flops,
+    count_params,
+    measure_latency,
+    peak_memory,
+)
 from evim.models import build_model
 
 
@@ -55,7 +61,9 @@ def main():
                     model, size, batch, args.warmup, args.iters, device, amp
                 )
             )
-        result["peak_mem_MiB"][str(batch)] = peak_memory(model, size, batch, device)
+        result["peak_mem_MiB"][str(batch)] = peak_memory(
+            model, size, batch, device
+        )
 
     text = json.dumps(result, ensure_ascii=False, indent=2)
     print(text)

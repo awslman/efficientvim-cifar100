@@ -36,7 +36,10 @@ def main():
             run_dir = Path(config["output_dir"]) / f"seed{seed}"
             done = (run_dir / "metrics.json").exists()
             if args.skip_done and done:
-                print(f"[{index}/{total}] 跳过 {config_path} seed={seed}", flush=True)
+                print(
+                    f"[{index}/{total}] 跳过 {config_path} seed={seed}",
+                    flush=True,
+                )
                 continue
             print(
                 f"[{index}/{total}] 开始 {config_path} seed={seed} "

@@ -19,14 +19,24 @@ CONFIGS = [
 
 def main():
     commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     print("frozen commit:", commit, flush=True)
     for name, config_path in CONFIGS:
         for seed in (0, 1, 2):
             print(f"评估 {name} seed={seed}", flush=True)
             evaluate.main(
-                ["--config", config_path, "--seed", str(seed), "--frozen-commit", commit]
+                [
+                    "--config",
+                    config_path,
+                    "--seed",
+                    str(seed),
+                    "--frozen-commit",
+                    commit,
+                ]
             )
     print("全部测试评估完成", flush=True)
 

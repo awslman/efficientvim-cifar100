@@ -66,7 +66,8 @@ def main(argv=None):
     commit = git_commit()
     if commit != args.frozen_commit:
         raise SystemExit(
-            f"frozen commit mismatch: expected {args.frozen_commit}, got {commit}"
+            f"frozen commit mismatch: expected {args.frozen_commit}, "
+            f"got {commit}"
         )
 
     run_dir = Path(config["output_dir"]) / f"seed{config['seed']}"
@@ -97,7 +98,9 @@ def main(argv=None):
 
         replace_hsm(model)
     model = model.to(device)
-    state = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    state = torch.load(
+        checkpoint_path, map_location=device, weights_only=False
+    )
     model.load_state_dict(state["model"])
 
     criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])

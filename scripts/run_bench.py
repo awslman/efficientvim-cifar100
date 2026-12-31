@@ -6,7 +6,12 @@ from pathlib import Path
 import torch
 
 from evim.config import load_config
-from evim.efficiency import count_flops, count_params, measure_latency, peak_memory
+from evim.efficiency import (
+    count_flops,
+    count_params,
+    measure_latency,
+    peak_memory,
+)
 from evim.models import build_model
 from evim.models.ablation import replace_hsm
 
@@ -30,7 +35,9 @@ def main():
             kwargs["stem_strides"] = tuple(config["stem_strides"])
         if "width" in config:
             kwargs["width"] = config["width"]
-        model = build_model(config["model"], num_classes=int(config["num_classes"]), **kwargs)
+        model = build_model(
+            config["model"], num_classes=int(config["num_classes"]), **kwargs
+        )
         if config.get("ablate_hsm"):
             replace_hsm(model)
         model = model.to(device)
@@ -45,13 +52,20 @@ def main():
                 entry["latency"].append(
                     measure_latency(model, 32, batch, 100, 100, device, amp)
                 )
-            entry["peak_mem_MiB"][str(batch)] = peak_memory(model, 32, batch, device)
+            entry["peak_mem_MiB"][str(batch)] = peak_memory(
+                model, 32, batch, device
+            )
         results[name] = entry
-        print(json.dumps({"model": name, **entry}, ensure_ascii=False), flush=True)
+        print(
+            json.dumps({"model": name, **entry}, ensure_ascii=False),
+            flush=True,
+        )
 
     out = Path("results/tables/bench_all.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    out.write_text(
+        json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("saved", out)
 
 

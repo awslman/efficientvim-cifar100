@@ -16,7 +16,12 @@ class BasicBlock(nn.Module):
     def __init__(self, in_planes, planes, stride=1):
         super().__init__()
         self.conv1 = nn.Conv2d(
-            in_planes, planes, kernel_size=3, stride=stride, padding=1, bias=False
+            in_planes,
+            planes,
+            kernel_size=3,
+            stride=stride,
+            padding=1,
+            bias=False,
         )
         self.bn1 = nn.BatchNorm2d(planes)
         self.conv2 = nn.Conv2d(
@@ -27,7 +32,9 @@ class BasicBlock(nn.Module):
         self.shortcut = nn.Sequential()
         if stride != 1 or in_planes != planes:
             self.shortcut = nn.Sequential(
-                nn.Conv2d(in_planes, planes, kernel_size=1, stride=stride, bias=False),
+                nn.Conv2d(
+                    in_planes, planes, kernel_size=1, stride=stride, bias=False
+                ),
                 nn.BatchNorm2d(planes),
             )
 
@@ -43,10 +50,17 @@ class ResNet18CIFAR(nn.Module):
 
     def __init__(self, num_classes=100, width=1.0):
         super().__init__()
-        base = [int(64 * width), int(128 * width), int(256 * width), int(512 * width)]
+        base = [
+            int(64 * width),
+            int(128 * width),
+            int(256 * width),
+            int(512 * width),
+        ]
         self.in_planes = base[0]
         self.stem = nn.Sequential(
-            nn.Conv2d(3, base[0], kernel_size=3, stride=1, padding=1, bias=False),
+            nn.Conv2d(
+                3, base[0], kernel_size=3, stride=1, padding=1, bias=False
+            ),
             nn.BatchNorm2d(base[0]),
             nn.ReLU(inplace=True),
         )
@@ -82,7 +96,9 @@ class MobileNetV3SmallCIFAR(nn.Module):
         if timm is None:  # pragma: no cover
             raise ImportError("timm is required for MobileNetV3SmallCIFAR")
         if width != 1.0:
-            raise ValueError("MobileNetV3-Small 仅支持 width=1.0（timm 无 small_125）")
+            raise ValueError(
+                "MobileNetV3-Small 仅支持 width=1.0（timm 无 small_125）"
+            )
         self.net = timm.create_model(
             "mobilenetv3_small_100", pretrained=False, num_classes=num_classes
         )
@@ -112,7 +128,8 @@ def build_model(name, num_classes=100, **kwargs):
     """按名称构建模型。
 
     Args:
-        name: 模型名（efficientvim_m1 / resnet18_cifar / mobilenetv3_small_cifar）。
+        name: 模型名（如 efficientvim_m1、resnet18_cifar、
+            mobilenetv3_small_cifar 等）。
         num_classes: 分类数。
         **kwargs: 透传给模型构造器（如 stem_strides、width）。
 
@@ -123,17 +140,17 @@ def build_model(name, num_classes=100, **kwargs):
         ValueError: 未知模型名。
     """
     from evim.models.efficientvim import (
-        EfficientViM_M1,
-        EfficientViM_M2,
-        EfficientViM_M3,
-        EfficientViM_M4,
+        efficientvim_m1,
+        efficientvim_m2,
+        efficientvim_m3,
+        efficientvim_m4,
     )
 
     registry = {
-        "efficientvim_m1": EfficientViM_M1,
-        "efficientvim_m2": EfficientViM_M2,
-        "efficientvim_m3": EfficientViM_M3,
-        "efficientvim_m4": EfficientViM_M4,
+        "efficientvim_m1": efficientvim_m1,
+        "efficientvim_m2": efficientvim_m2,
+        "efficientvim_m3": efficientvim_m3,
+        "efficientvim_m4": efficientvim_m4,
         "resnet18_cifar": ResNet18CIFAR,
         "mobilenetv3_small_cifar": MobileNetV3SmallCIFAR,
         "mobilenetv3_large_cifar": MobileNetV3LargeCIFAR,

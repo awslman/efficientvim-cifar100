@@ -9,18 +9,18 @@ from .baselines import (
 )
 from .efficientvim import (
     EfficientViM,
-    EfficientViM_M1,
-    EfficientViM_M2,
-    EfficientViM_M3,
-    EfficientViM_M4,
+    efficientvim_m1,
+    efficientvim_m2,
+    efficientvim_m3,
+    efficientvim_m4,
 )
 
 __all__ = [
     "EfficientViM",
-    "EfficientViM_M1",
-    "EfficientViM_M2",
-    "EfficientViM_M3",
-    "EfficientViM_M4",
+    "efficientvim_m1",
+    "efficientvim_m2",
+    "efficientvim_m3",
+    "efficientvim_m4",
     "ResNet18CIFAR",
     "MobileNetV3SmallCIFAR",
     "MobileNetV3LargeCIFAR",

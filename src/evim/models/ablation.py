@@ -16,7 +16,13 @@ class ConvMixer(nn.Module):
         self.state_dim = state_dim
         self.d_inner = int(ssd_expand * d_model)
         self.dw = ConvLayer2D(
-            d_model, d_model, 3, padding=1, groups=d_model, norm=None, act_layer=None
+            d_model,
+            d_model,
+            3,
+            padding=1,
+            groups=d_model,
+            norm=None,
+            act_layer=None,
         )
         self.pw = ConvLayer2D(d_model, d_model, 1, norm=None, act_layer=None)
         self.hz_proj = ConvLayer1D(
@@ -38,7 +44,9 @@ class ConvMixer(nn.Module):
         height = int(math.sqrt(length))
         x4 = x.view(batch, -1, height, height)
         y = self.dw(x4).flatten(2) + self.pw(x4).flatten(2)
-        h, z = torch.split(self.hz_proj(y), [self.d_inner, self.d_inner], dim=1)
+        h, z = torch.split(
+            self.hz_proj(y), [self.d_inner, self.d_inner], dim=1
+        )
         y = self.out_proj(h * self.act(z) + h * self.D)
         return y.view(batch, -1, height, height), h
 

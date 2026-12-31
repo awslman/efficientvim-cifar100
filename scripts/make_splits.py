@@ -41,7 +41,9 @@ def main():
     train_indices = sorted(all_indices[n_val:])
 
     val_targets = train_targets[val_indices]
-    assert set(np.unique(val_targets).tolist()) == set(range(100)), "val 未覆盖全部类别"
+    assert set(np.unique(val_targets).tolist()) == set(range(100)), (
+        "val 未覆盖全部类别"
+    )
     assert not set(train_indices) & set(val_indices), "train/val 重叠"
 
     split = {

@@ -10,7 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 RAW = Path("results/raw")
-BENCH = json.loads(Path("results/tables/bench_all.json").read_text(encoding="utf-8"))
+BENCH = json.loads(
+    Path("results/tables/bench_all.json").read_text(encoding="utf-8")
+)
 LABEL = {
     "resnet18": "ResNet-18",
     "resnet18_w65": "ResNet-18 w0.65",
@@ -41,9 +43,16 @@ def main():
 
     # Pareto：参数 - 准确率
     fig, ax = plt.subplots(figsize=(7, 5))
-    for i, e in enumerate(ORDER):
+    for i, _key in enumerate(ORDER):
         ax.scatter(params[i], accs[i][0], s=60, label=labels[i])
-        ax.errorbar(params[i], accs[i][0], yerr=accs[i][1], capsize=3, color="gray", alpha=0.6)
+        ax.errorbar(
+            params[i],
+            accs[i][0],
+            yerr=accs[i][1],
+            capsize=3,
+            color="gray",
+            alpha=0.6,
+        )
     ax.set_xlabel("Params (M)")
     ax.set_ylabel("Test accuracy")
     ax.set_title("Accuracy vs Params (CIFAR-100)")
@@ -55,7 +64,7 @@ def main():
 
     # Pareto：FLOPs - 准确率
     fig, ax = plt.subplots(figsize=(7, 5))
-    for i, e in enumerate(ORDER):
+    for i, _key in enumerate(ORDER):
         ax.scatter(flops[i], accs[i][0], s=60, label=labels[i])
     ax.set_xlabel("FLOPs (M)")
     ax.set_ylabel("Test accuracy")
