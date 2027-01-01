@@ -5,9 +5,10 @@
 #   pip install -r requirements-lock.txt
 # Step 3: install this project in editable mode:
 #   pip install --no-deps -e .
-# torch==2.7.1+cu118  # see Step 1 above (installed from pytorch cu118 wheel index)
-# torchvision==0.22.1+cu118  # see Step 1 above
+# torch==2.7.1+cu118 (installed via Step 1 from pytorch cu118 wheel index)
+# torchvision==0.22.1+cu118 (installed via Step 1 from pytorch cu118 wheel index)
 anyio==4.17.0
+charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
 contourpy==1.4.0
@@ -36,12 +37,13 @@ pillow==13.0.0
 pluggy==1.7.0
 Pygments==2.21.1
 pyparsing==3.3.4
+pypdf==7.4.2
 pytest==9.2.0
 pytest-cov==7.1.0
 python-dateutil==4.0.0
 python-docx==1.2.0
-pywin32==312
 PyYAML==6.0.5
+reportlab==5.2.0
 ruff==0.12.0
 safetensors==0.8.0
 setuptools==84.2.1
