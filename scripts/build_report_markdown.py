@@ -68,9 +68,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
 
     summary = load_json(tables / "summary.json")
     bench = load_json(tables / "bench_all.json")
-    probes = load_json(
-        tuned_metrics_dir / "lr_probe_summary.json"
-    )
+    probes = load_json(tuned_metrics_dir / "lr_probe_summary.json")
     errors = load_json(tables / "error_analysis.json")
     stats = load_json(repo_root / "data/splits/cifar100_stats.json")
     main_csv = list(
