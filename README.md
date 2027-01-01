@@ -42,7 +42,7 @@ EfficientViM 用 HSM-SSD（Hidden State Mixer based State Space Duality）替代
 ```bash
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.0
+git checkout v1.0.1
 ```
 
 若直接下载 GitHub ZIP 解压（无 `.git` 目录），`reproduce.py --mode smoke` 也可运行，但真实数据集的正式训练与冻结测试评估仍需在 git 仓库内进行。
@@ -143,7 +143,7 @@ python scripts/build_report_markdown.py
 python scripts/build_report.py
 ```
 
-> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.0` 标签对应最终提交源码，历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步汇总即可在无权重环境重算全部主表。
+> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.1` 标签对应最终提交源码（报告与答辩材料定稿，`v1.0.0` 为其前一版本），历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步汇总即可在无权重环境重算全部主表。
 
 ## 8. 测试与代码检查命令
 
