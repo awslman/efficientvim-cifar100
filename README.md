@@ -42,7 +42,7 @@ EfficientViM 用 HSM-SSD（Hidden State Mixer based State Space Duality）替代
 ```bash
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.1
+git checkout v1.0.2
 ```
 
 若直接下载 GitHub ZIP 解压（无 `.git` 目录），`reproduce.py --mode smoke` 也可运行，但真实数据集的正式训练与冻结测试评估仍需在 git 仓库内进行。
@@ -122,7 +122,7 @@ python -m evim.cli bench --all --iters 300 --load-best --runs-root results/runs_
 python scripts/run_eval.py --frozen-commit "$fc" --output-root results/runs_v2
 python scripts/bench.py --all --iters 300 --load-best --runs-root results/runs_v2 --out results/tables/bench_all.json
 
-# 4) ISS-09 等学习率预算探针（仅 seed 0 看验证集）与补调
+# 4) 等学习率预算探针（仅 seed 0 看验证集）与补调
 python scripts/run_lr_search.py --output-root results/lr_probes_v2 --reuse-main results/runs_v2
 python scripts/run_lr_tuned.py --phase train
 python scripts/run_lr_tuned.py --phase eval --frozen-commit "$fc"
@@ -131,19 +131,25 @@ python scripts/run_lr_tuned.py --phase report
 # 5) 一键完整复现入口（内部统一以当前 Python 解释器串行调用各步骤）
 python scripts/reproduce.py --mode full --frozen-commit "$fc" --output-root results/runs_v2
 
-# 6) 汇总、图表、误差分析与 PDF/DOCX 报告（fresh clone 已有入库证据时可直接执行本步）
-python scripts/export_evidence.py --runs-root results/runs_v2 --out-dir results/metrics
-python scripts/export_evidence.py --runs-root results/runs_lr_tuned_v2 --out-dir results/metrics_lr_tuned --keys evim_m1 resnet18 mobilenetv3
+# 6) 离线汇总、图表、误差分析与 PDF/DOCX 报告
+# fresh clone（无权重、无数据 tar）可直接原样执行本块全部命令，全部退出码 0 且表格零 diff：
 python scripts/summary.py --metrics-dir results/metrics
 python scripts/make_figures.py
-python scripts/analyze_errors.py --metrics-dir results/metrics --runs-root results/runs_v2
+python scripts/analyze_errors.py --metrics-dir results/metrics
 python scripts/make_architecture_fig.py
 python scripts/render_formulas.py
 python scripts/build_report_markdown.py
 python scripts/build_report.py
+
+# 以下两条仅在本地刚训练完、需要把 runs 目录导出为轻量证据时执行（fresh clone 已入库轻量证据，请勿执行）：
+# python scripts/export_evidence.py --runs-root results/runs_v2 --out-dir results/metrics
+# python scripts/export_evidence.py --runs-root results/runs_lr_tuned_v2 --out-dir results/metrics_lr_tuned --keys evim_m1 resnet18 mobilenetv3
+
+# 只有需要重新生成失败样本原图网格 failure_cases.png 时，才先下载数据 tar 并额外传 --runs-root（本地有 predictions.npz）：
+# python scripts/analyze_errors.py --metrics-dir results/metrics --runs-root results/runs_v2
 ```
 
-> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.1` 标签对应最终提交源码（报告与答辩材料定稿，`v1.0.0` 为其前一版本），历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步汇总即可在无权重环境重算全部主表。
+> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.2` 标签对应最终提交源码（修复离线误差分析重算，`v1.0.1`/`v1.0.0` 为历史报告版本），历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步即可在无权重、无数据 tar 的 fresh clone 离线重算全部主表、逐类/超类/混淆表与混淆图；离线缺输入时 `analyze_errors.py` 仅跳过 `failure_cases.png` 原图网格重绘并保留已有样本元数据（需要强制生成样本图可加 `--strict-samples`）。
 
 ## 8. 测试与代码检查命令
 

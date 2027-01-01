@@ -1,8 +1,10 @@
 """脚本驱动的误差与失败分析：逐类、超类、混淆矩阵、top 混淆对与失败样本图。
 
-所有数值均从 ``test_metrics.json`` 的 ``per_class_acc`` 与 ``confusion.npy``
-脚本计算；失败样本原图从本地 CIFAR-100 tar.gz 官方测试集读取（CPU 即可）。
-测试集样本仅用于方案冻结后的最终诊断展示，绝不参与任何调参。
+所有表格与混淆矩阵均从 ``results/metrics`` 入库轻量证据脚本计算，离线无
+数据 tar 时使用 ``data/splits/cifar100_label_meta.json`` 静态官方标签；只有
+本地同时具备数据 tar 与 ``predictions.npz`` 时才重绘失败样本原图网格
+``failure_cases.png``（缺失则跳过原图网格并保留 0 退出码）。测试集样本仅用于
+方案冻结后的最终诊断展示，绝不参与任何调参。
 
 用法：
     python scripts/analyze_errors.py --metrics-dir results/metrics \
@@ -35,16 +37,22 @@ LABELS = {
     "mobilenetv3_large": "MobileNetV3-L",
 }
 
+BUNDLED_META_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "splits"
+    / "cifar100_label_meta.json"
+)
+
 
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
     e = np.exp(x - x.max(axis=axis, keepdims=True))
     return e / e.sum(axis=axis, keepdims=True)
 
 
-def load_label_names(
+def _read_label_names_from_tar(
     tar_path: str | Path,
 ) -> tuple[list[str], np.ndarray, list[str]]:
-    """Return fine_names, fine_to_coarse array and coarse_names."""
     base = CIFAR100Tar(tar_path)
     meta = base.meta
     fine_names = [s.decode("utf-8") for s in meta[b"fine_label_names"]]
@@ -64,6 +72,55 @@ def load_label_names(
     return fine_names, fine_to_coarse, coarse_names
 
 
+def _read_label_names_from_meta(
+    meta_path: str | Path,
+) -> tuple[list[str], np.ndarray, list[str]]:
+    meta = json.loads(Path(meta_path).read_text(encoding="utf-8"))
+    fine_names = [str(s) for s in meta["fine_label_names"]]
+    coarse_names = [str(s) for s in meta["coarse_label_names"]]
+    fine_to_coarse = np.asarray(meta["fine_to_coarse"], dtype=np.int64)
+    return fine_names, fine_to_coarse, coarse_names
+
+
+def load_label_names(
+    tar_path: str | Path,
+    meta_path: str | Path | None = None,
+) -> tuple[list[str], np.ndarray, list[str]]:
+    """Return fine_names, fine_to_coarse array and coarse_names.
+
+    Read official tar ``meta`` when ``tar_path`` exists (cross-checking bundled
+    JSON metadata); otherwise fall back to bundled JSON label metadata so that
+    all metric tables can be recomputed offline without the 169 MB tar archive.
+    """
+    meta_file = Path(meta_path) if meta_path is not None else BUNDLED_META_PATH
+    tar_file = Path(tar_path)
+    if tar_file.exists():
+        fine_names, fine_to_coarse, coarse_names = _read_label_names_from_tar(
+            tar_file
+        )
+        if meta_file.exists():
+            jf, jf2c, jc = _read_label_names_from_meta(meta_file)
+            if (
+                fine_names != jf
+                or coarse_names != jc
+                or fine_to_coarse.tolist() != jf2c.tolist()
+            ):
+                raise ValueError(
+                    f"dataset tar meta disagrees with bundled {meta_file}"
+                )
+        return fine_names, fine_to_coarse, coarse_names
+    if not meta_file.exists():
+        raise FileNotFoundError(
+            f"neither dataset tar ({tar_file}) nor bundled label metadata "
+            f"({meta_file}) is available"
+        )
+    print(
+        f"INFO: dataset tar not found ({tar_file}), "
+        "using bundled label metadata"
+    )
+    return _read_label_names_from_meta(meta_file)
+
+
 def run_analysis(
     metrics_dir: str | Path,
     runs_root: str | Path,
@@ -71,16 +128,18 @@ def run_analysis(
     out_tables: str | Path,
     out_figs: str | Path,
     seed_for_samples: int = 0,
+    strict_samples: bool = False,
 ) -> dict[str, Any]:
     """Compute per-class/superclass/confusion tables and diagnostic figures."""
     metrics_root = Path(metrics_dir)
     runs = Path(runs_root)
     tables = Path(out_tables)
     figs = Path(out_figs)
+    tar_file = Path(tar_path)
     tables.mkdir(parents=True, exist_ok=True)
     figs.mkdir(parents=True, exist_ok=True)
 
-    fine_names, fine_to_coarse, coarse_names = load_label_names(tar_path)
+    fine_names, fine_to_coarse, coarse_names = load_label_names(tar_file)
 
     per_class_means: dict[str, np.ndarray] = {}
     confusion_means: dict[str, np.ndarray] = {}
@@ -337,12 +396,20 @@ def run_analysis(
     plt.close(fig)
 
     # 图 3：高置信度误分失败样本网格（16 张，CPU 读取测试集原图 + 本地 logits）
+    # 只有数据 tar 与本地 predictions.npz 同时存在时才重绘原图网格；
+    # 离线 fresh clone 下跳过该图并保留已有元数据，保证表格与 JSON 零 diff。
     npz_path = (
         runs / target_key / f"seed{seed_for_samples}" / "predictions.npz"
     )
+    can_draw_samples = npz_path.exists() and tar_file.exists()
+    if strict_samples and not can_draw_samples:
+        raise FileNotFoundError(
+            "--strict-samples requires dataset tar and local "
+            f"predictions.npz (tar={tar_file}, predictions={npz_path})"
+        )
     failure_path = figs / "failure_cases.png"
-    failure_meta = []
-    if npz_path.exists():
+    failure_meta: list[dict[str, Any]] = []
+    if can_draw_samples:
         npz = np.load(npz_path)
         logits, labels = npz["logits"], npz["labels"]
         probs = _softmax(logits, axis=1)
@@ -395,6 +462,16 @@ def run_analysis(
         fig.tight_layout(rect=(0, 0, 1, 0.95))
         fig.savefig(failure_path, dpi=180)
         plt.close(fig)
+    else:
+        print(
+            "SKIP failure_cases.png: dataset tar or local predictions.npz "
+            f"not found (tar={tar_file}, predictions={npz_path}); "
+            "all metric tables and confusion plots have been generated"
+        )
+        prev_json = tables / "error_analysis.json"
+        if prev_json.exists():
+            prev = json.loads(prev_json.read_text(encoding="utf-8"))
+            failure_meta = prev.get("failure_samples", [])
 
     machine_summary = {
         "best_worst_by_model": best_worst_details,
@@ -421,6 +498,11 @@ def main() -> None:
     parser.add_argument("--out-tables", default="results/tables")
     parser.add_argument("--out-figs", default="results/figures")
     parser.add_argument("--seed-for-samples", type=int, default=0)
+    parser.add_argument(
+        "--strict-samples",
+        action="store_true",
+        help="require dataset tar and predictions.npz for failure_cases.png",
+    )
     args = parser.parse_args()
     run_analysis(
         args.metrics_dir,
@@ -429,6 +511,7 @@ def main() -> None:
         args.out_tables,
         args.out_figs,
         args.seed_for_samples,
+        strict_samples=args.strict_samples,
     )
     print("error analysis tables and figures saved")
 

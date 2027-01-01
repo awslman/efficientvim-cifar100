@@ -456,9 +456,9 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 
 ### A. 干净机器完整复现命令
 
-以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.1`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
+以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.2`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
 
-仓库自带的 `results/metrics/`、`results/metrics_lr_tuned/`、`results/tables/` 与 `results/figures/` 已包含本文 v2 全部轻量证据和定稿图表，若只需**核验表格与重新生成报告**（无需 GPU 重新训练），在干净克隆中安装依赖后直接跳到第 6 步（汇总与构建报告）即可。本文提交的原始实验 commit 对应关系为：主矩阵训练与评估均在 `4b965875df837838caec9052f323ccc351ba2b68`（tag `exp/v2`）完成；补调训练在同一 `4b965875...` 完成，补调评估在 `cfb6800158b35353ff344413af611805358627c` 完成（与 `4b965875` 相比 `src/`、`configs/`、`data/splits/` 完全一致，因此满足冻结训练语义等价，具体已在 §4.2 说明）。
+仓库自带的 `results/metrics/`、`results/metrics_lr_tuned/`、`results/tables/` 与 `results/figures/` 已包含本文 v2 全部轻量证据和定稿图表，若只需**核验表格与重新生成报告**（无需 GPU 重新训练、无需数据 tar 与本地权重），在干净克隆中安装依赖后直接跳到第 6a 步（离线汇总与构建报告）即可，全部命令退出码为 0 且重算表格零差异。`analyze_errors.py` 离线时从 `data/splits/cifar100_label_meta.json` 读取官方标签并自动跳过 `failure_cases.png` 原图网格重绘；只有需要重画失败样本原图网格时，才先下载数据 tar 并在第 6b 步传入 `--runs-root results/runs_v2`。本文提交的原始实验 commit 对应关系为：主矩阵训练与评估均在 `4b965875df837838caec9052f323ccc351ba2b68`（tag `exp/v2`）完成；补调训练在同一 `4b965875...` 完成，补调评估在 `cfb6800158b35353ff344413af611805358627c` 完成（与 `4b965875` 相比 `src/`、`configs/`、`data/splits/` 完全一致，因此满足冻结训练语义等价，具体已在 §4.2 说明）。
 
 #### A.1 Windows PowerShell 完整复现流程（本报告实测操作系统）
 
@@ -466,7 +466,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 # 1. 克隆与切换发布版本
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.1
+git checkout v1.0.2
 
 # 2. 创建干净虚拟环境（本报告实测 Python 3.13.9）
 python -m venv .venv
@@ -508,7 +508,18 @@ python scripts/run_lr_tuned.py --phase eval --frozen-commit $fc `
 python scripts/run_lr_tuned.py --phase report `
     --output-root results/runs_lr_tuned_v2
 
-# 6. 低负载效率重测、轻量证据导出、汇总与全套图表/报告构建
+# 6a. 离线核验与重绘（fresh clone 无数据 tar、无本地权重也可直接执行本块）
+python scripts/summary.py --metrics-dir results/metrics
+python scripts/make_figures.py --metrics-dir results/metrics
+python scripts/analyze_errors.py --metrics-dir results/metrics
+python scripts/make_architecture_fig.py
+python scripts/render_formulas.py
+python scripts/build_report_markdown.py
+python scripts/build_report.py
+
+# 6b. 仅本地完整重训后执行：效率重测、轻量证据导出与失败原图网格重绘
+# 需要重画 failure_cases.png 时（需先下载数据 tar 且有本地 predictions.npz）：
+# python scripts/analyze_errors.py --metrics-dir results/metrics --runs-root results/runs_v2
 python scripts/bench.py --all --iters 300 --load-best `
     --runs-root results/runs_v2 --out results/tables/bench_all.json
 python scripts/export_evidence.py `
@@ -517,14 +528,6 @@ python scripts/export_evidence.py `
     --runs-root results/runs_lr_tuned_v2 `
     --out-dir results/metrics_lr_tuned `
     --keys evim_m1 resnet18 mobilenetv3
-python scripts/summary.py --metrics-dir results/metrics
-python scripts/make_figures.py --metrics-dir results/metrics
-python scripts/analyze_errors.py --metrics-dir results/metrics `
-    --runs-root results/runs_v2
-python scripts/make_architecture_fig.py
-python scripts/render_formulas.py
-python scripts/build_report_markdown.py
-python scripts/build_report.py
 
 # 7. 质量门禁自检（对应第 6 节工程验收）
 ruff check .
