@@ -1,18 +1,54 @@
-$ C:\Windows\System32\nvidia-smi.exe
-# exit code: 255 (nvidia-smi.exe failed in this shell session)
-# stdout:
-Failed to initialize NVML: Unknown Error
+Fri Jan  1 22:23:49 2027       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 591.86                 Driver Version: 591.86         CUDA Version: 13.1     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4060 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   61C    P3             14W /   70W |    1791MiB /   8188MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
 
-# stderr:
-
-
-# Honest fallback: real telemetry below was queried through NVML shared library
-# (nvml.dll, nvmlInit_v2 returned 0). See nvml-api.txt and environment-snapshot.txt.
-NVML API (via ctypes nvml.dll) query at 2027-01-01T01:19:55
-driver_version: 591.86
-cuda_driver_version_raw: 13010
-device_0_name: NVIDIA GeForce RTX 4060 Laptop GPU
-memory_total_MiB: 8188.0
-memory_used_MiB: 2090.1
-memory_free_MiB: 6097.9
-compute_capability: (8, 9)
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            7120    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A            9248    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           10264    C+G   ...Local\PowerToys\PowerToys.exe      N/A      |
+|    0   N/A  N/A           14856    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           15796    C+G   ...ns\RadiumWMPF\WeChatAppEx.exe      N/A      |
+|    0   N/A  N/A           17872    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A           19580    C+G   ...kyb3d8bbwe\EdgeGameAssist.exe      N/A      |
+|    0   N/A  N/A           20316    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           21772    C+G   ...s\PowerToys.AdvancedPaste.exe      N/A      |
+|    0   N/A  N/A           22056    C+G   ...pps\PowerToys.QuickAccess.exe      N/A      |
+|    0   N/A  N/A           23064    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           24000    C+G   ...s\PowerToys.ColorPickerUI.exe      N/A      |
+|    0   N/A  N/A           24832    C+G   ...Toys\PowerToys.FancyZones.exe      N/A      |
+|    0   N/A  N/A           25852    C+G   ...UI3Apps\PowerToys.Peek.UI.exe      N/A      |
+|    0   N/A  N/A           26744    C+G   ...8bbwe\Microsoft.CmdPal.UI.exe      N/A      |
+|    0   N/A  N/A           27416    C+G   ...s\PowerToys.ShortcutGuide.exe      N/A      |
+|    0   N/A  N/A           29048    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           29936    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A           36564    C+G   ...pp-4.0.896\RazerAppEngine.exe      N/A      |
+|    0   N/A  N/A           44356    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           45312    C+G   ...ram Files\Tencent\QQNT\QQ.exe      N/A      |
+|    0   N/A  N/A           55508    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           56140    C+G   ...ram Files\Tencent\QQNT\QQ.exe      N/A      |
+|    0   N/A  N/A           67328    C+G   ...rograms\kimi-desktop\Kimi.exe      N/A      |
+|    0   N/A  N/A           77572    C+G   ...IA App\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           79384    C+G   ....0.4402.78\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           79960    C+G   ...n1h2txyewy\CHXSmartScreen.exe      N/A      |
+|    0   N/A  N/A          108620    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A          111492    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A          114640    C+G   ...m Files\Tencent\QQNT\QQEX.exe      N/A      |
+|    0   N/A  N/A          131696    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A          145568    C+G   ...rograms\kimi-desktop\Kimi.exe      N/A      |
+|    0   N/A  N/A          148104    C+G   ...IA App\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A          150208    C+G   ...ffice6\promecefpluginhost.exe      N/A      |
+|    0   N/A  N/A          155064    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
++-----------------------------------------------------------------------------------------+
