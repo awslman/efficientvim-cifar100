@@ -179,7 +179,7 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 | PyTorch / torchvision | 2.7.1+cu118 / 0.22.1+cu118 |
 | timm / numpy | 1.0.9 / 2.3.2 |
 
-环境透明性说明：本次 shell 会话中命令行工具 `nvidia-smi.exe` 返回退出码 255 并报 `Failed to initialize NVML: Unknown Error`，该原始输出已如实保存在 `results/environment/nvidia-smi.txt`，未做任何伪造改写。为核实驱动与显卡状态，另通过 ctypes 直接调用系统 NVML 共享库 `nvml.dll`（`nvmlInit_v2` 返回成功码 0）实测确认驱动版本 591.86、显卡名称 RTX 4060 Laptop GPU、显存总量 8,188 MiB 与计算能力 (8, 9)，记录于 `nvml-api.txt`；PyTorch 侧 CUDA 可用性、cuDNN 版本与AMP 前反向均实测通过。
+环境透明性说明：标准命令行工具 `nvidia-smi` 的完整原始标准输出已保存在 `results/environment/nvidia-smi.txt`（实测驱动版本 591.86，显卡 NVIDIA GeForce RTX 4060 Laptop GPU，显存总量 8,188 MiB）。其中表头显示的 CUDA Version 13.1 表示该驱动最高支持的 CUDA 运行时版本，本实验 PyTorch（2.7.1+cu118）实际调用的是向下兼容的 CUDA 11.8 运行时。另通过 ctypes 直接调用系统 NVML 共享库 `nvml.dll` 的遥测记录（`nvml-api.txt`）交叉确认了驱动 591.86、显存 8,188 MiB 与计算能力 (8, 9)，与 PyTorch 侧 CUDA 可用性、cuDNN 90100 及 AMP 前反向实测结果一致。
 
 **效率测量协议**（统一由 `scripts/bench.py` / `evim.efficiency` 执行）：（1）FLOPs 采用 PyTorch 官方 `torch.utils.flop_counter.FlopCounterMode` 统计输入形状 `(1, 3, 32, 32)` 的单次前向传播浮点运算总数，**约定 1 次乘加 MAC 计为 2 FLOPs**（非 fvcore 的 MACs 口径），模型 `eval()` 且在 `torch.no_grad()` 下统计；（2）为贴近真实部署模型，效率重测传入 `--load-best`，实际加载了各模型 seed 0 训练后的 `best.pt`（`results/tables/bench_all.json` 中 6 个模型的 `checkpoint_loaded` 字段均为 `true`；理论上架构延迟与权重数值基本无关，加载真实权重可避免随机权重下的任何数值路径差异）；（3）对 batch ∈ `{1, 8, 32, 128}` 与精度模式 `{FP32, AMP}` 共 8 个组合分别预热 100 次、正式计时 300 次，每次前后调用 `torch.cuda.synchronize()`，报告每次推理耗时的中位数、跨次样本标准差 （ddof=1）以及换算吞吐 `img/s = batch / median_s`；组合之间留有 0.2 秒间隔冷却，整个基准在训练任务结束、关闭无关 GPU 程序的低负载环境下统一重测，计时共 300 次；（4）主效率表中的延迟为 batch-1 FP32 中位数 ± 跨次样本 std，吞吐列为 batch=128 AMP 吞吐（FP32 吞吐与 AMP b1 延迟在正文中一并引用，完整 8 组数据保存在 `bench_all.json`）；（5）训练总时长与平均单 epoch 秒数取自各 run `metrics.json` 的 `summary` 字段（3 种子 mean ± s）；训练峰值显存为训练过程 `torch.cuda.max_memory_allocated` 记录的全程峰值在 3 种子中的最大值；推理显存峰值为 `no_grad` 前向下 batch=128、FP32 精度下的 `max_memory_allocated`（MiB，与 AMP 推理显存分开，AMP 推理显存另存于 `peak_mem_amp_MiB`）。
 
@@ -456,7 +456,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 
 ### A. 干净机器完整复现命令
 
-以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.2`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
+以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.3`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
 
 仓库自带的 `results/metrics/`、`results/metrics_lr_tuned/`、`results/tables/` 与 `results/figures/` 已包含本文 v2 全部轻量证据和定稿图表，若只需**核验表格与重新生成报告**（无需 GPU 重新训练、无需数据 tar 与本地权重），在干净克隆中安装依赖后直接跳到第 6a 步（离线汇总与构建报告）即可，全部命令退出码为 0 且重算表格零差异。`analyze_errors.py` 离线时从 `data/splits/cifar100_label_meta.json` 读取官方标签并自动跳过 `failure_cases.png` 原图网格重绘；只有需要重画失败样本原图网格时，才先下载数据 tar 并在第 6b 步传入 `--runs-root results/runs_v2`。本文提交的原始实验 commit 对应关系为：主矩阵训练与评估均在 `4b965875df837838caec9052f323ccc351ba2b68`（tag `exp/v2`）完成；补调训练在同一 `4b965875...` 完成，补调评估在 `cfb6800158b35353ff344413af611805358627c` 完成（与 `4b965875` 相比 `src/`、`configs/`、`data/splits/` 完全一致，因此满足冻结训练语义等价，具体已在 §4.2 说明）。
 
@@ -466,7 +466,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 # 1. 克隆与切换发布版本
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.2
+git checkout v1.0.3
 
 # 2. 创建干净虚拟环境（本报告实测 Python 3.13.9）
 python -m venv .venv

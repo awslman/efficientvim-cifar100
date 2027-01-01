@@ -685,13 +685,14 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
     add("**表 5 实验硬件与软件环境快照（与仓库环境快照文件一致）**")
     add(env_table)
     add(
-        "环境透明性说明：本次 shell 会话中命令行工具 `nvidia-smi.exe` 返回退出码 "
-        "255 并报 `Failed to initialize NVML: Unknown Error`，该原始输出已如实保存在 "
-        "`results/environment/nvidia-smi.txt`，未做任何伪造改写。为核实驱动与显卡状态，"
-        "另通过 ctypes 直接调用系统 NVML 共享库 `nvml.dll`（`nvmlInit_v2` 返回成功码 0）"
-        "实测确认驱动版本 591.86、显卡名称 RTX 4060 Laptop GPU、显存总量 8,188 MiB 与"
-        "计算能力 (8, 9)，记录于 `nvml-api.txt`；PyTorch 侧 CUDA 可用性、cuDNN 版本与"
-        "AMP 前反向均实测通过。"
+        "环境透明性说明：标准命令行工具 `nvidia-smi` 的完整原始标准输出已保存在 "
+        "`results/environment/nvidia-smi.txt`（实测驱动版本 591.86，显卡 NVIDIA "
+        "GeForce RTX 4060 Laptop GPU，显存总量 8,188 MiB）。其中表头显示"
+        "的 CUDA Version 13.1 表示该驱动最高支持的 CUDA 运行时版本，本实验 PyTorch"
+        "（2.7.1+cu118）实际调用的是向下兼容的 CUDA 11.8 运行时。另通过 ctypes 直接"
+        "调用系统 NVML 共享库 `nvml.dll` 的遥测记录（`nvml-api.txt`）交叉确认了驱动 "
+        "591.86、显存 8,188 MiB 与计算能力 (8, 9)，与 PyTorch 侧 CUDA 可用性、cuDNN "
+        "90100 及 AMP 前反向实测结果一致。"
     )
     add(
         "**效率测量协议**（统一由 `scripts/bench.py` / `evim.efficiency` 执行）："
@@ -1325,7 +1326,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
         "以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、"
         "Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、"
         "低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格"
-        "满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.2`（该标签"
+        "满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.3`（该标签"
         "对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）"
         "或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`"
         "（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。"
@@ -1351,7 +1352,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
             "# 1. 克隆与切换发布版本",
             "git clone https://github.com/awslman/efficientvim-cifar100.git",
             "cd efficientvim-cifar100",
-            "git checkout v1.0.2",
+            "git checkout v1.0.3",
             "",
             "# 2. 创建干净虚拟环境（本报告实测 Python 3.13.9）",
             "python -m venv .venv",

@@ -42,7 +42,7 @@ EfficientViM 用 HSM-SSD（Hidden State Mixer based State Space Duality）替代
 ```bash
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.2
+git checkout v1.0.3
 ```
 
 若直接下载 GitHub ZIP 解压（无 `.git` 目录），`reproduce.py --mode smoke` 也可运行，但真实数据集的正式训练与冻结测试评估仍需在 git 仓库内进行。
@@ -149,7 +149,7 @@ python scripts/build_report.py
 # python scripts/analyze_errors.py --metrics-dir results/metrics --runs-root results/runs_v2
 ```
 
-> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.2` 标签对应最终提交源码（修复离线误差分析重算，`v1.0.1`/`v1.0.0` 为历史报告版本），历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步即可在无权重、无数据 tar 的 fresh clone 离线重算全部主表、逐类/超类/混淆表与混淆图；离线缺输入时 `analyze_errors.py` 仅跳过 `failure_cases.png` 原图网格重绘并保留已有样本元数据（需要强制生成样本图可加 `--strict-samples`）。
+> 注意：`evaluate` 默认拒绝在脏工作区运行或覆盖已有 `test_metrics.json`，确需重评时显式加 `--overwrite` 并理解其含义。从头重训与补调的完整 PowerShell 步骤（含环境安装）见最终报告附录 A；本文 `v1.0.3` 标签对应最终提交源码（含标准 `nvidia-smi` 原始输出与离线误差分析，`v1.0.2`/`v1.0.1`/`v1.0.0` 为历史版本），历史实验冻结训练标签 `exp/v2` 指向 commit `4b965875df837838caec9052f323ccc351ba2b68`。大权重 `*.pt` 与 `predictions.npz` 留在本地不入 Git；本仓库已提交轻量证据 `results/metrics/` 与 `results/metrics_lr_tuned/`，直接运行第 6 步即可在无权重、无数据 tar 的 fresh clone 离线重算全部主表、逐类/超类/混淆表与混淆图；离线缺输入时 `analyze_errors.py` 仅跳过 `failure_cases.png` 原图网格重绘并保留已有样本元数据（需要强制生成样本图可加 `--strict-samples`）。
 
 ## 8. 测试与代码检查命令
 
@@ -199,7 +199,7 @@ pytest --cov=evim --cov-report=term-missing --cov-fail-under=70
 │   ├── metrics_lr_tuned/      # 补调 9 个 run 轻量证据、探针摘要与 manifest（入库）
 │   ├── tables/                # 脚本生成的 CSV/Markdown 表、bench_all.json、error_analysis.json
 │   ├── figures/               # 脚本生成的全部架构/曲线/散点/延迟/混淆/失败样本图与公式 PNG（入库）
-│   ├── environment/           # 环境快照、nvidia-smi 原始报错与 NVML API 遥测记录
+│   ├── environment/           # 环境快照、nvidia-smi 标准输出与 NVML API 遥测记录
 │   └── v1_archive/            # 早期 v1 结果只读归档（不混入 v2 表格；含哈希映射说明）
 ├── paper/                     # report.md、report_template.docx、生成报告脚本产物与最终命名 PDF
 ├── scripts/                   # 数据下载、划分、训练/评估/bench/lr/汇总/图表/报告构建与 reproduce.py
@@ -226,7 +226,7 @@ pytest --cov=evim --cov-report=term-missing --cov-fail-under=70
   - 消融对齐了参数量（±0.24%），但 ConvMixer 在全部空间 token 上做通道投影使 FLOPs 高出 18.0%（171.0M vs 145.0M），且局部卷积对照与官方 NC-SSD/Self-Attention 消融对象不同。
   - 主实验为统一 lr=1e-3 预算而非各自精调最优；补调只覆盖 3 档学习率且最优值全在网格边界，选 lr 仅看 seed 0 单种子验证集（存在选择噪声）；基线 MobileNetV3-S 在该配方下明显过拟合。
   - 未设置 FLOPs 严格约等于 145M 的 CNN 对照；种子数 n=3；模型未做温度缩放校准，高置信误分存在过度自信。
-  - 本机 shell 会话中 `nvidia-smi.exe` 报 `Failed to initialize NVML`（退出码 255），原始输出已如实保存在 `results/environment/nvidia-smi.txt`，驱动 591.86 与显存 8,188 MiB 通过 NVML 动态库接口（`nvml.dll`）实测交叉确认并附记录。
+  - 标准命令行 `nvidia-smi` 的完整原始输出已存档于 `results/environment/nvidia-smi.txt`（驱动 591.86、NVIDIA GeForce RTX 4060 Laptop GPU、显存 8,188 MiB；表头 CUDA Version 13.1 为驱动支持的最高 CUDA 版本，PyTorch 实际使用向下兼容的 CUDA 11.8 运行时），并通过 NVML 动态库遥测记录（`results/environment/nvml-api.txt`）与 PyTorch CUDA 实测交叉确认一致。
 - **许可证**：本项目自研代码采用 **MIT License**（详见根目录 `LICENSE`）。移植自 EfficientViM 官方仓库的部分遵循原官方 **MIT License, Copyright (c) 2024 MLVLab**，许可证原文归档于 [`LICENSES/EfficientViM-LICENSE.txt`](LICENSES/EfficientViM-LICENSE.txt)。
 - **第三方代码来源**：官方仓库 <https://github.com/mlvlab/EfficientViM>，固定审计 commit `304340cb9c339b61669250d058525c9cdadd5e93`。移植文件为 `src/evim/models/efficientvim.py` 与 `src/evim/models/utils.py`，本地修改要点（`stem_strides` 适配、PEP 8 工厂函数名与去除全局注册副作用、移除 fvcore 依赖、类型与格式化）及等价性证明详见 [`docs/repo-audit.md`](docs/repo-audit.md) 与两文件顶部 docstring。论文引用：Lee S, Choi J, Kim H J. EfficientViM: Efficient Vision Mamba with Hidden State Mixer based State Space Duality. CVPR 2025: 14923-14933（官方开放获取页：<https://openaccess.thecvf.com/content/CVPR2025/html/Lee_EfficientViM_Efficient_Vision_Mamba_with_Hidden_State_Mixer_based_State_CVPR_2025_paper.html>）。
 - **数据条款**：CIFAR-100 来源与学术使用条款见 [`data/README.md`](data/README.md)；仓库不再分发原始图片，仅作课程学术复现基准使用。
