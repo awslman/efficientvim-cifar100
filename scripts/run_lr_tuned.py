@@ -128,7 +128,7 @@ def run_train_phase(
                 and probe_seed0.resolve() != rdir.resolve()
                 and _is_done(probe_seed0, epochs)
             ):
-                rdir.parent.mkdir(parents=True, exist_ok=True)
+                rdir.mkdir(parents=True, exist_ok=True)
                 for item in probe_seed0.iterdir():
                     if item.is_file() and item.name != "predictions.npz":
                         shutil.copy2(item, rdir / item.name)
