@@ -163,8 +163,8 @@ def make_pareto_plot(
         offsets = {
             "resnet18": (-8, 8),
             "resnet18_w65": (10, -14),
-            "evim_m1": (10, -20),
-            "evim_m1_ablate_hsm": (12, 6),
+            "evim_m1": (14, -22),
+            "evim_m1_ablate_hsm": (10, 26),
             "mobilenetv3": (10, -16),
             "mobilenetv3_large": (12, -20),
         }
@@ -177,6 +177,12 @@ def make_pareto_plot(
             ha="right" if dx < 0 else "left",
             fontsize=8.5,
             color=color,
+            bbox={
+                "facecolor": "white",
+                "edgecolor": "none",
+                "alpha": 0.85,
+                "pad": 1.5,
+            },
         )
 
     frontier_pts = _pareto_frontier(xs, ys)

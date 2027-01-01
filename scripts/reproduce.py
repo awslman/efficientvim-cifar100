@@ -158,6 +158,7 @@ def run_full(frozen_commit: str, output_root: str) -> None:
         output_root,
     )
     _run_step("make_architecture_fig.py")
+    _run_step("render_formulas.py")
 
 
 def main(argv: list[str] | None = None) -> None:

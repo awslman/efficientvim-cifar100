@@ -25,6 +25,7 @@ def export_evidence(
     runs_root: str | Path,
     out_dir: str | Path = "results/metrics",
     only_test_done: bool = False,
+    keys: list[str] | None = None,
 ) -> dict:
     """Copy lightweight run evidence into a git-trackable directory.
 
@@ -32,6 +33,7 @@ def export_evidence(
         runs_root: Root containing ``<exp_key>/seed<s>/`` run directories.
         out_dir: Destination directory (tracked in Git).
         only_test_done: Only export runs with ``test_metrics.json``.
+        keys: Optional subset of experiment keys (defaults to ``MAIN_MATRIX``).
 
     Returns:
         Summary dict with file counts and per-run metadata.
@@ -41,8 +43,11 @@ def export_evidence(
     exported_runs = []
     copied_files = 0
     total_bytes = 0
+    selected = set(keys) if keys is not None else None
 
     for spec in MAIN_MATRIX:
+        if selected is not None and spec.key not in selected:
+            continue
         for seed in spec.seeds:
             src_dir = root / spec.key / f"seed{seed}"
             if not src_dir.exists():
@@ -114,8 +119,16 @@ def main() -> None:
     parser.add_argument("--runs-root", default="results/runs_v2")
     parser.add_argument("--out-dir", default="results/metrics")
     parser.add_argument("--only-test-done", action="store_true")
+    parser.add_argument(
+        "--keys",
+        nargs="+",
+        default=None,
+        help="optional subset of MAIN_MATRIX keys to export",
+    )
     args = parser.parse_args()
-    export_evidence(args.runs_root, args.out_dir, args.only_test_done)
+    export_evidence(
+        args.runs_root, args.out_dir, args.only_test_done, keys=args.keys
+    )
 
 
 if __name__ == "__main__":

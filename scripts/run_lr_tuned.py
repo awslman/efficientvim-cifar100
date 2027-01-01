@@ -182,7 +182,7 @@ def write_report(
     """Write tuned-lr test mean±s table and main unified-lr reference."""
     lines = [
         "| 模型 | 统一 lr=1e-3 test (%) | 各自 val 最优 lr | 调参后 test (%) "
-        "(mean ± s, n=3, ddof=1) | 网格边界? |",
+        "(mean ± s, n=3, ddof=1) | 位于网格边界 |",
         "| --- | ---: | ---: | ---: | :---: |",
     ]
     rows_out = []
@@ -205,7 +205,7 @@ def write_report(
         m0, s0 = mean_std(main_accs, ddof=1)
         m1, s1 = mean_std(tuned_accs, ddof=1)
         boundary_str = "是" if entry["at_grid_boundary"] else "否"
-        lr_str = f"{entry['tuned_lr']:.0e}"
+        lr_str = _lr_tag(entry["tuned_lr"])
         lines.append(
             f"| {LABELS[key]} | {m0:.2f} ± {s0:.2f} | {lr_str} "
             f"| {m1:.2f} ± {s1:.2f} | {boundary_str} |"

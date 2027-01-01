@@ -1,0 +1,41 @@
+{
+  "selection_rule": "best lr among {3e-4, 1e-3, 2e-3} by seed-0 best_val_acc (validation only; test set never used for lr selection)",
+  "models": {
+    "evim_m1": {
+      "tuned_lr": 0.002,
+      "base_lr": 0.001,
+      "best_val_acc_seed0": 0.6356,
+      "at_grid_boundary": true,
+      "reused_main": false,
+      "runs": {
+        "0": "results\\runs_lr_tuned_v2\\evim_m1\\seed0",
+        "1": "results\\runs_lr_tuned_v2\\evim_m1\\seed1",
+        "2": "results\\runs_lr_tuned_v2\\evim_m1\\seed2"
+      }
+    },
+    "resnet18": {
+      "tuned_lr": 0.0003,
+      "base_lr": 0.001,
+      "best_val_acc_seed0": 0.768,
+      "at_grid_boundary": true,
+      "reused_main": false,
+      "runs": {
+        "0": "results\\runs_lr_tuned_v2\\resnet18\\seed0",
+        "1": "results\\runs_lr_tuned_v2\\resnet18\\seed1",
+        "2": "results\\runs_lr_tuned_v2\\resnet18\\seed2"
+      }
+    },
+    "mobilenetv3": {
+      "tuned_lr": 0.002,
+      "base_lr": 0.001,
+      "best_val_acc_seed0": 0.5258,
+      "at_grid_boundary": true,
+      "reused_main": false,
+      "runs": {
+        "0": "results\\runs_lr_tuned_v2\\mobilenetv3\\seed0",
+        "1": "results\\runs_lr_tuned_v2\\mobilenetv3\\seed1",
+        "2": "results\\runs_lr_tuned_v2\\mobilenetv3\\seed2"
+      }
+    }
+  }
+}

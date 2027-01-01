@@ -1,0 +1,553 @@
+{
+  "best_worst_by_model": {
+    "resnet18": {
+      "top5": {
+        "motorcycle": 0.9567,
+        "orange": 0.94,
+        "road": 0.93,
+        "wardrobe": 0.93,
+        "skunk": 0.9267
+      },
+      "bottom5": {
+        "seal": 0.49,
+        "boy": 0.4967,
+        "man": 0.5467,
+        "bowl": 0.5567,
+        "possum": 0.5567
+      }
+    },
+    "resnet18_w65": {
+      "top5": {
+        "motorcycle": 0.9433,
+        "wardrobe": 0.94,
+        "road": 0.9333,
+        "sunflower": 0.91,
+        "orange": 0.91
+      },
+      "bottom5": {
+        "otter": 0.4333,
+        "seal": 0.4533,
+        "bowl": 0.49,
+        "boy": 0.5233,
+        "mouse": 0.5267
+      }
+    },
+    "evim_m1": {
+      "top5": {
+        "orange": 0.8833,
+        "road": 0.88,
+        "apple": 0.8733,
+        "wardrobe": 0.8733,
+        "skunk": 0.87
+      },
+      "bottom5": {
+        "otter": 0.2133,
+        "seal": 0.2567,
+        "woman": 0.3167,
+        "bear": 0.32,
+        "girl": 0.3333
+      }
+    },
+    "evim_m1_ablate_hsm": {
+      "top5": {
+        "wardrobe": 0.9067,
+        "motorcycle": 0.8933,
+        "road": 0.89,
+        "skunk": 0.87,
+        "orange": 0.87
+      },
+      "bottom5": {
+        "seal": 0.2567,
+        "otter": 0.2633,
+        "bowl": 0.34,
+        "squirrel": 0.3567,
+        "lizard": 0.3567
+      }
+    },
+    "mobilenetv3": {
+      "top5": {
+        "wardrobe": 0.8233,
+        "plain": 0.8233,
+        "road": 0.8167,
+        "sunflower": 0.8033,
+        "skyscraper": 0.7867
+      },
+      "bottom5": {
+        "seal": 0.1733,
+        "otter": 0.1933,
+        "possum": 0.21,
+        "bowl": 0.2367,
+        "man": 0.24
+      }
+    },
+    "mobilenetv3_large": {
+      "top5": {
+        "wardrobe": 0.87,
+        "road": 0.8633,
+        "orange": 0.8533,
+        "plain": 0.85,
+        "motorcycle": 0.8433
+      },
+      "bottom5": {
+        "seal": 0.2333,
+        "otter": 0.2533,
+        "bowl": 0.28,
+        "man": 0.2967,
+        "possum": 0.2967
+      }
+    }
+  },
+  "spotlight_per_class": {
+    "road": {
+      "ResNet-18": 0.93,
+      "ResNet-18 w0.65": 0.9333,
+      "EfficientViM-M1": 0.88,
+      "EfficientViM (ConvMixer)": 0.89,
+      "MobileNetV3-S": 0.8167,
+      "MobileNetV3-L": 0.8633
+    },
+    "wardrobe": {
+      "ResNet-18": 0.93,
+      "ResNet-18 w0.65": 0.94,
+      "EfficientViM-M1": 0.8733,
+      "EfficientViM (ConvMixer)": 0.9067,
+      "MobileNetV3-S": 0.8233,
+      "MobileNetV3-L": 0.87
+    },
+    "orange": {
+      "ResNet-18": 0.94,
+      "ResNet-18 w0.65": 0.91,
+      "EfficientViM-M1": 0.8833,
+      "EfficientViM (ConvMixer)": 0.87,
+      "MobileNetV3-S": 0.77,
+      "MobileNetV3-L": 0.8533
+    },
+    "motorcycle": {
+      "ResNet-18": 0.9567,
+      "ResNet-18 w0.65": 0.9433,
+      "EfficientViM-M1": 0.8667,
+      "EfficientViM (ConvMixer)": 0.8933,
+      "MobileNetV3-S": 0.7833,
+      "MobileNetV3-L": 0.8433
+    },
+    "skunk": {
+      "ResNet-18": 0.9267,
+      "ResNet-18 w0.65": 0.9067,
+      "EfficientViM-M1": 0.87,
+      "EfficientViM (ConvMixer)": 0.87,
+      "MobileNetV3-S": 0.7333,
+      "MobileNetV3-L": 0.7967
+    },
+    "sunflower": {
+      "ResNet-18": 0.9167,
+      "ResNet-18 w0.65": 0.91,
+      "EfficientViM-M1": 0.8533,
+      "EfficientViM (ConvMixer)": 0.8567,
+      "MobileNetV3-S": 0.8033,
+      "MobileNetV3-L": 0.8267
+    },
+    "seal": {
+      "ResNet-18": 0.49,
+      "ResNet-18 w0.65": 0.4533,
+      "EfficientViM-M1": 0.2567,
+      "EfficientViM (ConvMixer)": 0.2567,
+      "MobileNetV3-S": 0.1733,
+      "MobileNetV3-L": 0.2333
+    },
+    "otter": {
+      "ResNet-18": 0.5633,
+      "ResNet-18 w0.65": 0.4333,
+      "EfficientViM-M1": 0.2133,
+      "EfficientViM (ConvMixer)": 0.2633,
+      "MobileNetV3-S": 0.1933,
+      "MobileNetV3-L": 0.2533
+    },
+    "possum": {
+      "ResNet-18": 0.5567,
+      "ResNet-18 w0.65": 0.55,
+      "EfficientViM-M1": 0.3467,
+      "EfficientViM (ConvMixer)": 0.3633,
+      "MobileNetV3-S": 0.21,
+      "MobileNetV3-L": 0.2967
+    },
+    "woman": {
+      "ResNet-18": 0.6067,
+      "ResNet-18 w0.65": 0.6067,
+      "EfficientViM-M1": 0.3167,
+      "EfficientViM (ConvMixer)": 0.3633,
+      "MobileNetV3-S": 0.26,
+      "MobileNetV3-L": 0.31
+    },
+    "man": {
+      "ResNet-18": 0.5467,
+      "ResNet-18 w0.65": 0.5467,
+      "EfficientViM-M1": 0.3633,
+      "EfficientViM (ConvMixer)": 0.36,
+      "MobileNetV3-S": 0.24,
+      "MobileNetV3-L": 0.2967
+    },
+    "bear": {
+      "ResNet-18": 0.62,
+      "ResNet-18 w0.65": 0.5367,
+      "EfficientViM-M1": 0.32,
+      "EfficientViM (ConvMixer)": 0.36,
+      "MobileNetV3-S": 0.2567,
+      "MobileNetV3-L": 0.3433
+    },
+    "lizard": {
+      "ResNet-18": 0.5967,
+      "ResNet-18 w0.65": 0.5433,
+      "EfficientViM-M1": 0.3433,
+      "EfficientViM (ConvMixer)": 0.3567,
+      "MobileNetV3-S": 0.2533,
+      "MobileNetV3-L": 0.33
+    },
+    "girl": {
+      "ResNet-18": 0.5633,
+      "ResNet-18 w0.65": 0.5267,
+      "EfficientViM-M1": 0.3333,
+      "EfficientViM (ConvMixer)": 0.3767,
+      "MobileNetV3-S": 0.3133,
+      "MobileNetV3-L": 0.3867
+    },
+    "boy": {
+      "ResNet-18": 0.4967,
+      "ResNet-18 w0.65": 0.5233,
+      "EfficientViM-M1": 0.35,
+      "EfficientViM (ConvMixer)": 0.4167,
+      "MobileNetV3-S": 0.3133,
+      "MobileNetV3-L": 0.3567
+    }
+  },
+  "superclass_acc_pct": {
+    "aquatic_mammals": [
+      62.33,
+      57.2,
+      42.8,
+      44.93,
+      36.6,
+      41.4
+    ],
+    "fish": [
+      73.4,
+      70.47,
+      58.47,
+      57.8,
+      46.13,
+      54.47
+    ],
+    "flowers": [
+      81.13,
+      78.33,
+      66.53,
+      66.67,
+      58.0,
+      62.0
+    ],
+    "food_containers": [
+      75.27,
+      71.47,
+      60.53,
+      58.87,
+      50.27,
+      57.2
+    ],
+    "fruit_and_vegetables": [
+      82.0,
+      80.8,
+      71.73,
+      70.6,
+      58.6,
+      66.27
+    ],
+    "household_electrical_devices": [
+      78.8,
+      77.47,
+      60.93,
+      60.07,
+      52.27,
+      58.8
+    ],
+    "household_furniture": [
+      79.8,
+      76.93,
+      64.67,
+      64.87,
+      52.67,
+      60.53
+    ],
+    "insects": [
+      75.67,
+      75.33,
+      64.87,
+      63.27,
+      51.73,
+      58.73
+    ],
+    "large_carnivores": [
+      77.67,
+      73.87,
+      59.6,
+      58.87,
+      43.93,
+      53.53
+    ],
+    "large_man-made_outdoor_things": [
+      86.07,
+      84.93,
+      75.27,
+      76.6,
+      65.2,
+      73.8
+    ],
+    "large_natural_outdoor_scenes": [
+      83.6,
+      81.47,
+      74.2,
+      74.33,
+      65.47,
+      72.13
+    ],
+    "large_omnivores_and_herbivores": [
+      77.2,
+      73.33,
+      60.53,
+      58.4,
+      46.53,
+      54.87
+    ],
+    "medium_mammals": [
+      76.13,
+      74.0,
+      61.0,
+      60.53,
+      44.73,
+      53.07
+    ],
+    "non-insect_invertebrates": [
+      71.13,
+      70.6,
+      53.8,
+      54.53,
+      39.27,
+      52.4
+    ],
+    "people": [
+      57.6,
+      56.87,
+      36.33,
+      39.13,
+      29.53,
+      35.73
+    ],
+    "reptiles": [
+      64.8,
+      60.87,
+      42.27,
+      42.27,
+      30.33,
+      38.53
+    ],
+    "small_mammals": [
+      66.2,
+      61.87,
+      43.6,
+      43.6,
+      33.07,
+      42.33
+    ],
+    "trees": [
+      73.07,
+      72.27,
+      63.73,
+      64.6,
+      54.33,
+      63.0
+    ],
+    "vehicles_1": [
+      85.93,
+      83.8,
+      69.67,
+      72.4,
+      56.6,
+      66.2
+    ],
+    "vehicles_2": [
+      85.73,
+      84.47,
+      70.93,
+      72.47,
+      62.53,
+      69.87
+    ]
+  },
+  "top10_confusions_evim": [
+    {
+      "true": "maple_tree",
+      "pred": "oak_tree",
+      "evim_rate": 0.1967,
+      "resnet18_rate": 0.1467
+    },
+    {
+      "true": "woman",
+      "pred": "girl",
+      "evim_rate": 0.1767,
+      "resnet18_rate": 0.1567
+    },
+    {
+      "true": "girl",
+      "pred": "woman",
+      "evim_rate": 0.1667,
+      "resnet18_rate": 0.1333
+    },
+    {
+      "true": "oak_tree",
+      "pred": "maple_tree",
+      "evim_rate": 0.1633,
+      "resnet18_rate": 0.18
+    },
+    {
+      "true": "boy",
+      "pred": "girl",
+      "evim_rate": 0.1533,
+      "resnet18_rate": 0.13
+    },
+    {
+      "true": "girl",
+      "pred": "baby",
+      "evim_rate": 0.14,
+      "resnet18_rate": 0.0633
+    },
+    {
+      "true": "bus",
+      "pred": "streetcar",
+      "evim_rate": 0.14,
+      "resnet18_rate": 0.1133
+    },
+    {
+      "true": "willow_tree",
+      "pred": "maple_tree",
+      "evim_rate": 0.1367,
+      "resnet18_rate": 0.1267
+    },
+    {
+      "true": "pine_tree",
+      "pred": "oak_tree",
+      "evim_rate": 0.13,
+      "resnet18_rate": 0.1367
+    },
+    {
+      "true": "girl",
+      "pred": "boy",
+      "evim_rate": 0.1233,
+      "resnet18_rate": 0.1167
+    }
+  ],
+  "failure_samples": [
+    {
+      "test_index": 6623,
+      "true": "hamster",
+      "pred": "rabbit",
+      "confidence": 0.9637
+    },
+    {
+      "test_index": 5564,
+      "true": "baby",
+      "pred": "girl",
+      "confidence": 0.9619
+    },
+    {
+      "test_index": 8960,
+      "true": "wolf",
+      "pred": "shrew",
+      "confidence": 0.9475
+    },
+    {
+      "test_index": 1830,
+      "true": "oak_tree",
+      "pred": "maple_tree",
+      "confidence": 0.9395
+    },
+    {
+      "test_index": 4352,
+      "true": "lion",
+      "pred": "tractor",
+      "confidence": 0.9359
+    },
+    {
+      "test_index": 6526,
+      "true": "seal",
+      "pred": "otter",
+      "confidence": 0.9359
+    },
+    {
+      "test_index": 9708,
+      "true": "tractor",
+      "pred": "cattle",
+      "confidence": 0.933
+    },
+    {
+      "test_index": 8937,
+      "true": "maple_tree",
+      "pred": "oak_tree",
+      "confidence": 0.9321
+    },
+    {
+      "test_index": 5369,
+      "true": "snake",
+      "pred": "worm",
+      "confidence": 0.9313
+    },
+    {
+      "test_index": 1100,
+      "true": "seal",
+      "pred": "otter",
+      "confidence": 0.9306
+    },
+    {
+      "test_index": 1539,
+      "true": "dolphin",
+      "pred": "shark",
+      "confidence": 0.9285
+    },
+    {
+      "test_index": 8071,
+      "true": "bed",
+      "pred": "wardrobe",
+      "confidence": 0.9249
+    },
+    {
+      "test_index": 8427,
+      "true": "mountain",
+      "pred": "plain",
+      "confidence": 0.9246
+    },
+    {
+      "test_index": 6578,
+      "true": "shrew",
+      "pred": "rabbit",
+      "confidence": 0.9229
+    },
+    {
+      "test_index": 2824,
+      "true": "pear",
+      "pred": "sweet_pepper",
+      "confidence": 0.9205
+    },
+    {
+      "test_index": 5741,
+      "true": "lamp",
+      "pred": "bottle",
+      "confidence": 0.9189
+    }
+  ],
+  "verification_notes": [
+    "ResNet-18: per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True",
+    "ResNet-18 w0.65: per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True",
+    "EfficientViM-M1: per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True",
+    "EfficientViM (ConvMixer): per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True",
+    "MobileNetV3-S: per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True",
+    "MobileNetV3-L: per-seed top5/bottom5 and confusion-derived per_class_acc consistent = True"
+  ],
+  "inconsistencies": []
+}

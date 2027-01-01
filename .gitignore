@@ -19,6 +19,9 @@ env/
 data/raw/
 data/cifar-100-python/
 results/raw/
+results/runs_v2/
+results/runs_lr_tuned_v2/
+results/lr_probes_v2/
 results/*.log
 results/checkpoints/
 *.pth

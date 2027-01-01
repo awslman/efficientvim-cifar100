@@ -1,0 +1,15 @@
+warmup_epochs: 5
+label_smoothing: 0.1
+amp: true
+num_workers: 0
+model: resnet18_cifar
+num_classes: 100
+data_root: data/raw
+split_file: data/splits/cifar100_seed0.json
+stats_file: data/splits/cifar100_stats.json
+epochs: 100
+batch_size: 128
+lr: 0.0003
+weight_decay: 0.05
+seed: 2
+output_dir: results\runs_lr_tuned_v2\resnet18

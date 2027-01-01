@@ -1,0 +1,87 @@
+{
+  "metrics_dir": "results/metrics",
+  "ddof": 1,
+  "main": [
+    {
+      "key": "resnet18",
+      "label": "ResNet-18",
+      "n": 3,
+      "test_mean_pct": 75.67666666666666,
+      "test_std_pct": 0.24172987679087987,
+      "val_mean_pct": 76.34666666666666,
+      "val_std_pct": 0.45003703551300744,
+      "lr": 0.001
+    },
+    {
+      "key": "resnet18_w65",
+      "label": "ResNet-18 w0.65",
+      "n": 3,
+      "test_mean_pct": 73.31666666666666,
+      "test_std_pct": 0.34775470281986337,
+      "val_mean_pct": 73.68,
+      "val_std_pct": 0.330454232837163,
+      "lr": 0.001
+    },
+    {
+      "key": "evim_m1",
+      "label": "EfficientViM-M1",
+      "n": 3,
+      "test_mean_pct": 60.07333333333334,
+      "test_std_pct": 0.5755287424041766,
+      "val_mean_pct": 60.41333333333333,
+      "val_std_pct": 0.58286647985052,
+      "lr": 0.001
+    },
+    {
+      "key": "evim_m1_ablate_hsm",
+      "label": "EfficientViM (ConvMixer 消融)",
+      "n": 3,
+      "test_mean_pct": 60.24,
+      "test_std_pct": 0.4050925820105817,
+      "val_mean_pct": 61.059999999999995,
+      "val_std_pct": 0.890842298052801,
+      "lr": 0.001
+    },
+    {
+      "key": "mobilenetv3",
+      "label": "MobileNetV3-S",
+      "n": 3,
+      "test_mean_pct": 48.88999999999999,
+      "test_std_pct": 1.5463182078731408,
+      "val_mean_pct": 50.4,
+      "val_std_pct": 1.1113955191559857,
+      "lr": 0.001
+    },
+    {
+      "key": "mobilenetv3_large",
+      "label": "MobileNetV3-L",
+      "n": 3,
+      "test_mean_pct": 56.74333333333333,
+      "test_std_pct": 0.815127801840503,
+      "val_mean_pct": 56.88666666666666,
+      "val_std_pct": 1.4671514350377537,
+      "lr": 0.001
+    }
+  ],
+  "paired_diffs": {
+    "ResNet-18 w0.65 - EfficientViM-M1": {
+      "per_seed_diff_pp": [
+        13.270000000000003,
+        14.12,
+        12.340000000000007
+      ],
+      "mean_diff_pp": 13.243333333333338,
+      "std_diff_pp": 0.8902995750495036
+    },
+    "ConvMixer 消融 - EfficientViM-M1": {
+      "per_seed_diff_pp": [
+        -0.08999999999999009,
+        0.660000000000005,
+        -0.06999999999999229
+      ],
+      "mean_diff_pp": 0.16666666666667423,
+      "std_diff_pp": 0.42735621363603854
+    }
+  },
+  "efficiency_table_written": true
+}

@@ -1,0 +1,67 @@
+{
+  "selection_metric": "best_val_acc (seed 0 only; test never evaluated)",
+  "candidate_lrs": [
+    0.0003,
+    0.001,
+    0.002
+  ],
+  "models": {
+    "evim_m1": {
+      "candidates": {
+        "0.0003": {
+          "best_val_acc": 0.5398,
+          "reused_from": null
+        },
+        "0.001": {
+          "best_val_acc": 0.6048,
+          "reused_from": "results\\runs_v2\\evim_m1\\seed0"
+        },
+        "0.002": {
+          "best_val_acc": 0.6356,
+          "reused_from": null
+        }
+      },
+      "best_lr_by_val": 0.002,
+      "best_val_acc": 0.6356,
+      "at_grid_boundary": true
+    },
+    "resnet18": {
+      "candidates": {
+        "0.0003": {
+          "best_val_acc": 0.768,
+          "reused_from": null
+        },
+        "0.001": {
+          "best_val_acc": 0.7584,
+          "reused_from": "results\\runs_v2\\resnet18\\seed0"
+        },
+        "0.002": {
+          "best_val_acc": 0.761,
+          "reused_from": null
+        }
+      },
+      "best_lr_by_val": 0.0003,
+      "best_val_acc": 0.768,
+      "at_grid_boundary": true
+    },
+    "mobilenetv3": {
+      "candidates": {
+        "0.0003": {
+          "best_val_acc": 0.4246,
+          "reused_from": null
+        },
+        "0.001": {
+          "best_val_acc": 0.4968,
+          "reused_from": "results\\runs_v2\\mobilenetv3\\seed0"
+        },
+        "0.002": {
+          "best_val_acc": 0.5258,
+          "reused_from": null
+        }
+      },
+      "best_lr_by_val": 0.002,
+      "best_val_acc": 0.5258,
+      "at_grid_boundary": true
+    }
+  }
+}
