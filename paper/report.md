@@ -60,7 +60,7 @@ EfficientViM [1] 属于视觉状态空间模型（SSM）谱系的最新分支。
 
 ![式（3）带标签平滑的交叉熵损失](results/figures/formula_ce.png)
 
-式（3）中 `p_{i,c}` 为第 `i` 个样本属于第 `c` 类的 softmax 预测概率，`δ_{c,y_i}` 为 Kronecker 指示函数（`c = y_i` 时取 1，否则取 0），平滑目标分布 `q_{i,c}` 将真实类概率质量留出 `ε` 均匀分配给全部 `K` 类。基线无平滑交叉熵对应 `ε = 0` 的特例。训练与验证的准确率均按标准 Top-1（argmax logits 是否等于真实标签）计算，未使用温度缩放或额外阈值规则。
+式（3）中 p(i, c) 为第 i 个样本属于第 c 类的 softmax 预测概率，δ(c, y_i) 为 Kronecker 指示函数（c = y_i 时取 1，否则取 0），平滑目标分布 q(i, c) 将真实类概率质量留出 ε 均匀分配给全部 K 类。基线无平滑交叉熵对应 `ε = 0` 的特例。训练与验证的准确率均按标准 Top-1（argmax logits 是否等于真实标签）计算，未使用温度缩放或额外阈值规则。
 
 ### 3.3 LayerScale 与 HSM-SSD 计算机制
 
@@ -74,11 +74,11 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 
 ![式（5）BCdt 投影拆分与状态转移矩阵 softmax](results/figures/formula_hsm_proj.png)
 
-式（5）中 `u` 形状为 `(B, d, L)`；`proj_{BCdt}` 是输出通道为 `3N` 的 1×1 卷积，随后经过分组数等于通道数的 3×3 深度卷积 `DWConv`，再沿通道维拆分为 `B_mat`、`C`、`dt` 三个张量，每个形状均为 `(B, N, L)`。可学习参数 `A_{param}`（长度 `N`，初始化自 `[1, 16]` 均匀分布）与 `dt` 广播相加后沿最后一个维度（即空间 token 序列维度 `L`）执行 `softmax(-1)`，得到形状为 `(B, N, L)` 的状态转移权重矩阵 `A`。
+式（5）中 `u` 形状为 `(B, d, L)`；投影 proj_BCdt 是输出通道为 `3N` 的 1×1 卷积，随后经过分组数等于通道数的 3×3 深度卷积 `DWConv`，再沿通道维拆分为 `B_mat`、`C`、`dt` 三个张量，每个形状均为 `(B, N, L)`。可学习参数 `A_param`（长度 `N`，初始化自 `[1, 16]` 均匀分布）与 `dt` 广播相加后沿最后一个维度（即空间 token 序列维度 `L`）执行 `softmax(-1)`，得到形状为 `(B, N, L)` 的状态转移权重矩阵 `A`。
 
 ![式（6）隐状态压缩与门控投影拆分](results/figures/formula_hsm_state.png)
 
-式（6）中 `(A ⊙ B_mat)` 为逐元素乘积（形状 `(B, N, L)`），转置后与 `u` 相乘得 `H_state = u @ (A ⊙ B_mat)^T`，形状压缩为 `(B, d, N)`：原本长度为 `L` 的 token 维被压缩到了长度为 `N` 的隐状态槽位维。随后通过 1×1 卷积 `W_{hz}`（`hz_proj`，通道映射 `d → 2 d_inner`，本实现 `d_inner = d`）并沿通道维拆分为 `(h_hat, z)`（形状均为 `(B, d_inner, N)`）。最后经 SiLU 门控与 `out_proj` 投影得到隐状态表征 `h`，并用 `C` 矩阵乘读出回空间 token 维：
+式（6）中 `(A ⊙ B_mat)` 为逐元素乘积（形状 `(B, N, L)`），转置后与 `u` 相乘得 `H_state = u @ (A ⊙ B_mat)^T`，形状压缩为 `(B, d, N)`：原本长度为 `L` 的 token 维被压缩到了长度为 `N` 的隐状态槽位维。随后通过 1×1 卷积 W_hz（`hz_proj`，通道映射 `d → 2 d_inner`，本实现 `d_inner = d`）并沿通道维拆分为 `(h_hat, z)`（形状均为 `(B, d_inner, N)`）。最后经 SiLU 门控与 `out_proj` 投影得到隐状态表征 `h`，并用 `C` 矩阵乘读出回空间 token 维：
 
 ![式（7）隐状态非线性门控与输出映射](results/figures/formula_hsm_out.png)
 
@@ -145,7 +145,7 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 
 ### 4.3 统一训练配方、课程设置差异与调参预算公平性
 
-主实验所有 6 组模型采用完全相同的训练超参数配方：优化器 AdamW（lr=1e-3，weight decay=0.05，动量 β1=0.9、β2=0.999 为 PyTorch 默认值），batch size 128，训练 100 epoch，前 5 epoch 线性 warmup 后接 cosine 衰减至 0，标签平滑 0.1，混合精度训练 AMP（FP16 autocast + GradScaler）开启，随机种子固定 Python、NumPy、PyTorch 与 CUDA。设置这一统一配方是为了在受控条件下隔离模型结构变量，但它不等于各模型各自的“最强预算”；尤其 MobileNetV3-S 在该配方下呈现明显过拟合，其基线强度受限于配方本身。为回应调参预算公平性质疑，本文在主矩阵之外额外执行了 ISS-09 增强方案（等学习率预算补调，见 §5.5）。表 4 列出官方 ImageNet 配方与本课程统一配方的逐项差异。
+主实验所有 6 组模型采用完全相同的训练超参数配方：优化器 AdamW（lr=1e-3，weight decay=0.05，动量 β1=0.9、β2=0.999 为 PyTorch 默认值），batch size 128，训练 100 epoch，前 5 epoch 线性 warmup 后接 cosine 衰减至 0，标签平滑 0.1，混合精度训练 AMP（FP16 autocast + GradScaler）开启，随机种子固定 Python、NumPy、PyTorch 与 CUDA。设置这一统一配方是为了在受控条件下隔离模型结构变量，但它不等于各模型各自的“最强预算”；尤其 MobileNetV3-S 在该配方下呈现明显过拟合，其基线强度受限于配方本身。为回应调参预算公平性质疑，本文在主矩阵之外额外执行了等学习率预算补调方案（见 §5.5）。表 4 列出官方 ImageNet 配方与本课程统一配方的逐项差异。
 
 **表 4 官方论文设置与本课程设置对照（审计自官方 commit 304340cb 及论文附录 Table A）**
 
@@ -162,7 +162,7 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 | 预训练 / 蒸馏 | 从头训练；另有 RegNetY-160 蒸馏版本（74.6%） | 全部从头训练，无知识蒸馏 |
 | 官方效率口径 | RTX 3090 上 batch=256 报告吞吐 | RTX 4060 Laptop 8GB 上报告 b1 延迟与多 batch 吞吐 |
 
-完整差异说明还保存在 `docs/settings-diff.md` 与 `docs/repo-audit.md`。需要特别强调：本文不复现、也不宣称达到论文的 ImageNet 精度（论文 M1 在 224×224、300 epoch 下 Top-1 为 72.9%，FLOPs 239M，参数 6.7M），所有结论仅限课程缩减设置。调参预算方面，统一主配方属于“统一预算”而非“各自最优预算”；ISS-09 增强补调给 EfficientViM-M1、ResNet-18、MobileNetV3-S 三个模型提供**完全相同的学习率候选网格 `{3e-4, 1e-3, 2e-3}` 和相同训练轮数/数据增强预算**，选 lr 时只允许看 seed 0 在验证集上的 best val acc，其中 lr=1e-3 的候选直接复用主矩阵 seed 0 已完成训练与验证结果（不重复训练、不接触 test），选出各自 val 最优 lr 后补齐 3 个种子的训练，最后对冻结 checkpoint 各做一次 test 评估。
+完整差异说明还保存在 `docs/settings-diff.md` 与 `docs/repo-audit.md`。需要特别强调：本文不复现、也不宣称达到论文的 ImageNet 精度（论文 M1 在 224×224、300 epoch 下 Top-1 为 72.9%，FLOPs 239M，参数 6.7M），所有结论仅限课程缩减设置。调参预算方面，统一主配方属于“统一预算”而非“各自最优预算”；等 lr 补调给 EfficientViM-M1、ResNet-18、MobileNetV3-S 三个模型提供**完全相同的学习率候选网格 `{3e-4, 1e-3, 2e-3}` 和相同训练轮数/数据增强预算**，选 lr 时只允许看 seed 0 在验证集上的 best val acc，其中 lr=1e-3 的候选直接复用主矩阵 seed 0 已完成训练与验证结果（不重复训练、不接触 test），选出各自 val 最优 lr 后补齐 3 个种子的训练，最后对冻结 checkpoint 各做一次 test 评估。
 
 ### 4.4 硬件环境、软件版本与效率测量协议
 
@@ -254,7 +254,7 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 
 ![图 5 各模型 batch-1 FP32 推理中位延迟对比（误差棒：300 次计时的样本标准差 ddof=1）](results/figures/latency_b1.png)
 
-**观察 2：吞吐排序与 b1 延迟排序发生明显反转，精度模式也会改变排序。** batch-128 AMP 吞吐从高到低依次为：MobileNetV3-S (23755.4 img/s) > MobileNetV3-L (19283.8) > ResNet-18 w0.65 (16016.2) > ConvMixer 消融 (10856.4) > ResNet-18 (10801.0) > EfficientViM-M1 (10611.2 img/s)。与 b1 FP32 延迟排序对比：MobileNetV3-S 在 b1 延迟上比 ResNet-18 w0.65 慢近一倍（4.16 ms 对 2.16 ms），但在大批量 AMP 吞吐上反而高出 48.3%，成为吞吐冠军。若改用 FP32 大批量口径，EfficientViM-M1 的 b128 吞吐为 11202.1 img/s，反而是 ResNet-18（5676.2 img/s）的 1.97 倍（ResNet-18 w0.65 为 6212.1）。不过，开启 AMP 后 EfficientViM-M1 的吞吐（10,611.2 img/s）略低于其自身 FP32 b128 吞吐（11,202.1 img/s），b1 AMP 中位延迟（11.96 ± 1.74 ms）也高于其 b1 FP32 中位延迟（8.59 ± 1.51 ms）；考虑到延迟误差棒在 1–1.5 ms 量级，相近名次之间的小幅差异需结合误差条谨慎解读，但跨数量级的 FLOPs—b1 延迟背离与 b1 快慢排序在大吞吐下的反转是明确成立的。显存方面，EfficientViM-M1 的推理 FP32 b128 峰值显存为 118.5 MiB，明显低于 ResNet-18 的 257.7 MiB 和 ResNet-18 w0.65 的 244.4 MiB，说明隐状态压缩在激活显存占用上确有优势。综上，理论计算量、单样本延迟与批量吞吐给出互不相同的效率排序，**H3 成立**。
+**观察 2：吞吐排序与 b1 延迟排序发生明显反转，精度模式也会改变排序。** batch-128 AMP 吞吐从高到低依次为：MobileNetV3-S (23755.4 img/s) > MobileNetV3-L (19283.8) > ResNet-18 w0.65 (16016.2) > ConvMixer 消融 (10856.4) > ResNet-18 (10801.0) > EfficientViM-M1 (10611.2 img/s)。与 b1 FP32 延迟排序对比：MobileNetV3-S 在 b1 延迟上比 ResNet-18 w0.65 慢近一倍（4.16 ms 对 2.16 ms），但在大批量 AMP 吞吐上反而高出 48.3%，成为吞吐冠军。若改用 FP32 大批量口径，EfficientViM-M1 的 b128 吞吐为 11202.1 img/s，反而是 ResNet-18（5676.2 img/s）的 1.97 倍（ResNet-18 w0.65 为 6212.1）。不过，开启 AMP 后 EfficientViM-M1 的吞吐（10,611.2 img/s）略低于其自身 FP32 b128 吞吐（11,202.1 img/s），b1 AMP 中位延迟（11.96 ± 1.74 ms）也高于其 b1 FP32 中位延迟（8.59 ± 1.51 ms）；考虑到延迟误差棒在 1–1.5 ms 量级，相近名次之间的小幅差异需结合误差条谨慎解读，但跨数量级的 FLOPs—b1 延迟背离与 b1 快慢排序在大吞吐下的反转是明确成立的。显存方面，EfficientViM-M1 的推理 FP32 b128 峰值显存为 118.5 MiB，明显低于 ResNet-18 的 257.7 MiB 和 ResNet-18 w0.65 的 244.4 MiB，说明隐状态压缩在激活显存占用上确有优势。值得注意的是，MobileNetV3-S 在 b128 下的 AMP 吞吐（23,755.4 img/s）同样低于其自身 FP32 吞吐（30,717.2 img/s，约低 23%），并非个例。一种合理的解释是：深度可分离卷积或 HSM-SSD 这类包含大量小矩阵乘、逐元素激活与门控乘加的算子组合，在 autocast 混合精度下需要频繁插入 FP32 与 FP16 之间的张量格式转换（cast），且部分逐元素或小矩阵 kernel 在半精度下的执行效率未必优于原生 FP32 路径，当类型转换与额外 kernel 调度开销超过 cuBLAS/cuDNN矩阵乘获得的半精度加速时，就会出现 AMP 吞吐不升反降。这一机理讨论属于基于算子构成的推测性解释，本文未做逐 kernel profiling，不作严格因果断言。综上，理论计算量、单样本延迟与批量吞吐给出互不相同的效率排序，**H3 成立**。
 
 ![图 6 FP32 延迟与 AMP 吞吐随 batch 大小变化曲线（batch 1 / 8 / 32 / 128）](results/figures/latency_vs_batch.png)
 
@@ -262,9 +262,9 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 
 ### 5.5 学习率预算公平性与等预算补调对照
 
-为检验统一 lr=1e-3 是否对 EfficientViM 或基线不公平，本文按 ISS-09 增强方案对 EfficientViM-M1、ResNet-18、MobileNetV3-S 三个模型执行完全相同的学习率搜索预算：候选集合 `{3e-4, 1e-3, 2e-3}`，每个候选训练 100 epoch（相同数据增强与调度），**选择指标仅为 seed 0 的最佳验证集 Top-1 准确率（best val acc）**，探针阶段绝不评估测试集。其中 lr=1e-3 直接复用主矩阵 seed 0 的训练结果。表 9 给出候选 lr 在验证集上的对比（严格 val 比 val）。
+为检验统一 lr=1e-3 是否对 EfficientViM 或基线不公平，本文按等学习率预算补调方案对 EfficientViM-M1、ResNet-18、MobileNetV3-S 三个模型执行完全相同的学习率搜索预算：候选集合 `{3e-4, 1e-3, 2e-3}`，每个候选训练 100 epoch（相同数据增强与调度），**选择指标仅为 seed 0 的最佳验证集 Top-1 准确率（best val acc）**，探针阶段绝不评估测试集。其中 lr=1e-3 直接复用主矩阵 seed 0 的训练结果。表 9 给出候选 lr 在验证集上的对比（严格 val 比 val）。
 
-**表 9 ISS-09 等预算学习率探针的验证集 best Top-1（仅 seed 0，单位 %）**
+**表 9 等 lr 预算学习率探针的验证集 best Top-1（仅 seed 0，单位 %）**
 
 | 模型 | lr = 3e-4 val (%) | lr = 1e-3 val (%) | lr = 2e-3 val (%) | 本次候选 val 最优 lr | 是否位于边界 |
 | --- | ---: | ---: | ---: | ---: | :---: |
@@ -389,7 +389,7 @@ HSM-SSD 的前向过程严格对应 `src/evim/models/efficientvim.py` 中 `HSMSS
 
 ### 6.2 调参预算、统计功效与测量局限
 
-主矩阵采用统一固定 lr=1e-3 配方以保证训练协议一致，属于“统一配方预算”而非“各自最优预算”，基线（尤其 MobileNetV3-S）在统一配方下明显过拟合、基线强度有限。ISS-09 等 lr 补调虽然补齐了三个代表模型的相同 lr 搜索预算，但候选网格仅有 3 档且三个模型的 val 最优 lr 全部落在网格边界上，未排除更大或更小 lr 继续改善的可能；补调选 lr 仅依据单个种子（seed 0）的验证集表现，§5.5 已用 ResNet-18 的跨种子反转实例证明该选择存在明显单种子噪声。此外，种子数仅为 n=3，样本标准差估计本身具有不确定性；Pareto 分析未设置 FLOPs 严格等于 145M 的 CNN 对照组；效率测试在单块笔记本移动版 GPU（RTX 4060 Laptop 8GB）上完成，其功耗墙与温度状态受笔记本散热和插电模式影响，b1 延迟跨次计时标准差在 0.22–1.51 ms 之间，个别配置跨次波动占中位数的比例较高，故微小延迟差异不能过度解读。模型层面未做概率校准（如温度缩放），softmax 输出存在高置信误分的过度自信现象。
+主矩阵采用统一固定 lr=1e-3 配方以保证训练协议一致，属于“统一配方预算”而非“各自最优预算”，基线（尤其 MobileNetV3-S）在统一配方下明显过拟合、基线强度有限。等 lr 补调虽然补齐了三个代表模型的相同 lr 搜索预算，但候选网格仅有 3 档且三个模型的 val 最优 lr 全部落在网格边界上，未排除更大或更小 lr 继续改善的可能；补调选 lr 仅依据单个种子（seed 0）的验证集表现，§5.5 已用 ResNet-18 的跨种子反转实例证明该选择存在明显单种子噪声。此外，种子数仅为 n=3，样本标准差估计本身具有不确定性；Pareto 分析未设置 FLOPs 严格等于 145M 的 CNN 对照组；效率测试在单块笔记本移动版 GPU（RTX 4060 Laptop 8GB）上完成，其功耗墙与温度状态受笔记本散热和插电模式影响，b1 延迟跨次计时标准差在 0.22–1.51 ms 之间，个别配置跨次波动占中位数的比例较高，故微小延迟差异不能过度解读。模型层面未做概率校准（如温度缩放），softmax 输出存在高置信误分的过度自信现象。
 
 ### 6.3 数据偏差、使用条款与伦理
 
@@ -418,7 +418,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 | 麦俊荣 / 202425310816 | 项目协调 | 选题与立项、官方仓库与 MIT 许可证审计、依赖环境与锁定、Git 分支/PR/CI/标签流程、README 与协作规范 | Issue #1–#8；PR #9、#13、#14、#15；`README.md`、`CONTRIBUTING.md`、`docs/repo-audit.md`、`data/README.md`、`.github/workflows/ci.yml` |
 | 麦俊荣 / 202425310816 | 数据与评测 | 修复归一化 reshape 通道错位 bug（全 45k train 计算 mean/std）、固定划分与防泄漏测试、冻结评估防呆（commit/干净区/防覆盖/SHA256）、误差分析脚本 | PR #10、#11、#16；`src/evim/data.py`、`src/evim/evaluate.py`、`data/splits/`、`scripts/analyze_errors.py` |
 | 麦俊荣 / 202425310816 | 模型与训练 | 移植官方 EfficientViM 与 CIFAR Stem 适配、等容量 ConvMixer 消融、配置 schema 校验、完整断点恢复（含 RNG）、CLI bench 与 FLOPs 口径统一 | PR #10、#11、#13；`src/evim/models/efficientvim.py`、`src/evim/models/ablation.py`、`src/evim/train.py`、`src/evim/config.py`、`src/evim/efficiency.py` |
-| 麦俊荣 / 202425310816 | 实验与写作 | 冻结 exp/v2 下 18 次 Track A 重训、ISS-09 等 lr 探针与 9 次补调、ddof=1 与配对差统计、全部图表与报告公式/排版脚本、本报告 §1–§7 与附录及答辩材料撰写核验 | PR #12、#13、#16、#17、#18 及本报告 PR；`scripts/summary.py`、`scripts/run_lr_tuned.py`、`scripts/build_report_markdown.py`、`results/metrics/`、`results/tables/`、`paper/report.md` |
+| 麦俊荣 / 202425310816 | 实验与写作 | 冻结 exp/v2 下 18 次 Track A 重训、等 lr 探针与 9 次补调、ddof=1 与配对差统计、全部图表与报告公式/排版脚本、本报告 §1–§7 与附录及答辩材料撰写核验 | PR #12、#13、#16、#17、#18 及本报告 PR；`scripts/summary.py`、`scripts/run_lr_tuned.py`、`scripts/build_report_markdown.py`、`results/metrics/`、`results/tables/`、`paper/report.md` |
 
 署名历史说明：项目早期本地 14 个提交曾误用占位作者信息，经本人确认后已将历史提交的作者与提交者统一改写为真实 GitHub 身份 `awslman <weproliferate@163.com>`（改写提交元数据会改变 commit SHA，v1 归档文件中的旧短哈希对应改写前历史，映射说明见 `results/v1_archive/README.md` 与 `docs/team-contributions.md`）。
 
@@ -456,7 +456,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 
 ### A. 干净机器完整复现命令
 
-以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、ISS-09 等 lr 预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.0`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
+以下命令序列从全新克隆仓库开始，覆盖环境安装、数据下载与哈希校验、固定划分、Track A 主矩阵 18 次训练、等学习率预算探针与补调、冻结 commit 测试集评估、低负载效率重测、轻量证据导出、表格/图表/公式生成以及 DOCX/PDF 构建。为严格满足 `evaluate.py` 的 commit 校验，从头复现时先 `git checkout v1.0.1`（该标签对应最终发布提交），随后在同一提交上完成全部训练与评估；令 `$fc`（PowerShell）或 `$fc`（bash）为当前 HEAD 的完整 40 位 commit SHA 传给 `--frozen-commit`（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。
 
 仓库自带的 `results/metrics/`、`results/metrics_lr_tuned/`、`results/tables/` 与 `results/figures/` 已包含本文 v2 全部轻量证据和定稿图表，若只需**核验表格与重新生成报告**（无需 GPU 重新训练），在干净克隆中安装依赖后直接跳到第 6 步（汇总与构建报告）即可。本文提交的原始实验 commit 对应关系为：主矩阵训练与评估均在 `4b965875df837838caec9052f323ccc351ba2b68`（tag `exp/v2`）完成；补调训练在同一 `4b965875...` 完成，补调评估在 `cfb6800158b35353ff344413af611805358627c` 完成（与 `4b965875` 相比 `src/`、`configs/`、`data/splits/` 完全一致，因此满足冻结训练语义等价，具体已在 §4.2 说明）。
 
@@ -466,7 +466,7 @@ CIFAR-100 的原始图像采集自互联网图片集 80 Million Tiny Images [9]�
 # 1. 克隆与切换发布版本
 git clone https://github.com/awslman/efficientvim-cifar100.git
 cd efficientvim-cifar100
-git checkout v1.0.0
+git checkout v1.0.1
 
 # 2. 创建干净虚拟环境（本报告实测 Python 3.13.9）
 python -m venv .venv
@@ -496,7 +496,7 @@ git status --porcelain --untracked-files=no  # 应为空（训练产物已被忽
 python scripts/run_eval.py --frozen-commit $fc `
     --output-root results/runs_v2
 
-# 5b. ISS-09 等学习率预算探针（仅 seed 0 看 val）与补调训练/冻结评估
+# 5b. 等学习率预算探针（仅 seed 0 看 val）与补调训练/冻结评估
 python scripts/run_lr_search.py --output-root results/lr_probes_v2 `
     --reuse-main results/runs_v2
 python scripts/run_lr_tuned.py --phase train `
