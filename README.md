@@ -35,6 +35,18 @@ EfficientViM 用 HSM-SSD（Hidden State Mixer based State Space Duality）替代
 - **PyTorch / CUDA**：实测 **torch 2.7.1+cu118 / torchvision 0.22.1+cu118**（CUDA 运行时 11.8、cuDNN 90100），硬件为 RTX 4060 Laptop 8GB；CPU 环境亦可运行 smoke 与单元测试。
 - **虚拟环境**：推荐使用独立 `.venv`，**不要**混用其他项目的 Python 或外部 `PYTHONPATH`。
 
+### 0. 获取仓库
+
+推荐用 `git clone` 获取完整仓库（带 `.git` 元数据，可跑通全部冻结评估与冒烟校验）：
+
+```bash
+git clone https://github.com/awslman/efficientvim-cifar100.git
+cd efficientvim-cifar100
+git checkout v1.0.0
+```
+
+若直接下载 GitHub ZIP 解压（无 `.git` 目录），`reproduce.py --mode smoke` 也可运行，但真实数据集的正式训练与冻结测试评估仍需在 git 仓库内进行。
+
 ### 方式 A：标准开发安装（自动装最新兼容依赖）
 
 ```bash

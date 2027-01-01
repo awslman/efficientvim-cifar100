@@ -85,9 +85,12 @@ def run_smoke(output_dir: Path) -> Path:
     ):
         run_dir = train_mod.run_training(cfg, config_file="reproduce_smoke")
         head = train_mod.git_commit() or "0" * 40
-        test_metrics = evaluate_mod.run_evaluation(
-            cfg, frozen_commit=head, allow_dirty=True, overwrite=True
-        )
+        # Smoke uses synthetic tensors only; pin commit probe to the recorded
+        # value so smoke also works when unpacked from a non-git ZIP/archive.
+        with mock.patch.object(evaluate_mod, "git_commit", lambda: head):
+            test_metrics = evaluate_mod.run_evaluation(
+                cfg, frozen_commit=head, allow_dirty=True, overwrite=True
+            )
 
     required = [
         "best.pt",
