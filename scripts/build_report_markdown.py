@@ -325,7 +325,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
     )
     add(
         "课程适配后的数据流尺寸已用 `scripts/verify_minimal_forward.py` 实测验证"
-        "（日志见 `results/logs/minimal_forward.log`）：输入 `(B, 3, 32, 32)` 经 "
+        "（该日志未收入提交包，见 GitHub 仓库的 `results/logs/minimal_forward.log`）：输入 `(B, 3, 32, 32)` 经 "
         "2 段 stride-2 Stem（通道 `3 → 32 → 128`）后得到 `(B, 128, 8, 8)`；Stage 0 "
         "输入为 8×8（通道 128），块内末层隐状态 `h` 形状为 `(B, 128, 49)`，经 "
         "PatchMerging 后输出 `(B, 192, 4, 4)`；Stage 1 输入为 4×4（通道 192），"
@@ -656,7 +656,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
     )
     add(diff_table)
     add(
-        "完整差异说明还保存在 `docs/settings-diff.md` 与 `docs/repo-audit.md`。"
+        "完整的设置差异表和官方代码审计记录未收入提交包，见 GitHub 仓库 `docs/` 下的 `settings-diff.md` 与 `repo-audit.md`。"
         "需要特别强调：本文不复现、也不宣称达到论文的 ImageNet 精度（论文 M1 在 "
         "224×224、300 epoch 下 Top-1 为 72.9%，FLOPs 239M，参数 6.7M），所有结论"
         "仅限课程缩减设置。调参预算方面，统一主配方属于“统一预算”而非“各自最优预算”；"
@@ -1125,8 +1125,7 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
         "本文已经修复了 v1 的归一化统计通道错位 bug 并将消融模块对齐到 ±0.24% 单模块"
         "参数误差后完整重训（Track A），课程 Stem 首层通道改为 `dim//4`、未启用官方"
         "强增强/EMA、课程消融对象（局部卷积）与官方消融对象（NC-SSD/Self-Attention）"
-        "不同等因素仍然客观存在。历史 v1 结果完整保存在 `results/v1_archive/` 供追溯，"
-        "绝不与 v2 新结果混表。"
+        "不同等因素仍然客观存在。早期 v1 的实验结果未收入提交包，完整保存在 GitHub 仓库的 `results/v1_archive/` 中，且不与 v2 结果混用。"
     )
     add("### 6.2 调参预算、统计功效与测量局限")
     add(
@@ -1210,8 +1209,8 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
         "`https://github.com/awslman/efficientvim-cifar100`（默认分支 `main`，"
         "所有代码与文档改动均通过 feature/fix/docs 分支与 Pull Request 提交，经 "
         "GitHub Actions CI（`ruff check`、`ruff format --check`、`pytest` 与行覆盖率 "
-        "门禁）全部通过后以 Squash merge 合入 `main`）。逐项可核查证据汇总于表 15，"
-        "更完整的证据链接与说明见仓库 `docs/team-contributions.md`。"
+        "门禁）全部通过后以 Squash merge 合入 `main`）。逐项可核查证据汇总于表 15；"
+        "更完整的证据链接见 GitHub 仓库的 `docs/team-contributions.md`（未收入提交包）。"
     )
     contrib_table = "\n".join(
         [
@@ -1226,11 +1225,16 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
     add("**表 15 单人小组分工与个人贡献核查表**")
     add(contrib_table)
     add(
+        "> 注：表 15 证据列中的 `docs/`、`paper/report.md` 和 "
+        "`scripts/build_report_markdown.py` 位于 GitHub 仓库 `v1.0.3` 标签，未收入提交包；"
+        "其余路径均在提交包 `代码/` 目录内。"
+    )
+    add(
         "署名历史说明：项目早期本地 14 个提交曾误用占位作者信息，经本人确认后已将历史"
         "提交的作者与提交者统一改写为真实 GitHub 身份 `awslman "
-        "<weproliferate@163.com>`（改写提交元数据会改变 commit SHA，v1 归档文件中的旧"
-        "短哈希对应改写前历史，映射说明见 `results/v1_archive/README.md` 与 "
-        "`docs/team-contributions.md`）。"
+        "<weproliferate@163.com>`。改写提交元数据会改变 commit SHA，v1 归档里的旧短哈希"
+        "因此对应改写前记录；哈希映射表未收入提交包，见 GitHub 仓库的 "
+        "`results/v1_archive/README.md`（与上述分工文档同在仓库 `v1.0.3` 标签中）。"
     )
 
     add("## 生成式 AI 使用说明")
@@ -1332,18 +1336,27 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
         "（**此处用 `git rev-parse HEAD` 动态获取真实哈希，不使用手工占位假哈希**）。"
     )
     add(
-        "仓库自带的 `results/metrics/`、`results/metrics_lr_tuned/`、`results/tables/`"
-        " 与 `results/figures/` 已包含本文 v2 全部轻量证据和定稿图表，若只需**核验表格"
-        "与重新生成报告**（无需 GPU 重新训练、无需数据 tar 与本地权重），在干净克隆"
-        "中安装依赖后直接跳到第 6a 步（离线汇总与构建报告）即可，全部命令退出码为 0"
-        " 且重算表格零差异。`analyze_errors.py` 离线时从 `data/splits/cifar100_label_meta.json`"
-        " 读取官方标签并自动跳过 `failure_cases.png` 原图网格重绘；只有需要重画失败"
-        "样本原图网格时，才先下载数据 tar 并在第 6b 步传入 `--runs-root results/runs_v2`。"
-        "本文提交的原始实验 commit 对应关系为：主矩阵训练与"
-        "评估均在 `4b965875df837838caec9052f323ccc351ba2b68`（tag `exp/v2`）完成；"
-        "补调训练在同一 `4b965875...` 完成，补调评估在 `cfb6800158b35353ff344413af6118"
-        "05358627c` 完成（与 `4b965875` 相比 `src/`、`configs/`、`data/splits/` 完全"
-        "一致，因此满足冻结训练语义等价，具体已在 §4.2 说明）。"
+        "**文件位置约定**：本报告中未特别说明的代码、`configs/`、数据划分和 "
+        "`results/` 下的指标与表格路径，都相对于提交包 `代码/` 目录。以下三类位置"
+        "需分开看：（1）标注“GitHub 仓库”的路径指公开仓库 "
+        "`https://github.com/awslman/efficientvim-cifar100` 的 `v1.0.3` 标签，这些"
+        "文件未打包进提交材料；（2）报告成品位于提交包 `报告/` 目录，文件名为 "
+        "`麦俊荣-202425310816.pdf`（另附同名 `.docx`）；（3）`results/runs_v2/` 等"
+        "权重运行目录只产生于本地训练，既不入库也不在提交包内。"
+    )
+    add(
+        "若只需**离线核验表格与图片**（不重训、不下载数据 tar），有两条路：用提交包 "
+        "`代码/` 时，执行第 6a 步前四条命令（`summary.py`、`make_figures.py`、"
+        "`analyze_errors.py`、`make_architecture_fig.py`）和 `render_formulas.py` "
+        "即可，报告成品直接看 `报告/` 目录；用 GitHub 完整克隆时，仓库已收录定稿图、"
+        "汇总表和报告排版脚本，可执行完整 6a 重算表格并重生成 PDF/DOCX。两条路径中 "
+        "`analyze_errors.py` 在缺数据 tar 或本地权重时都会从 "
+        "`data/splits/cifar100_label_meta.json` 读取官方标签并跳过 `failure_cases.png` "
+        "原图网格重绘；需要重画该图时，先下载数据 tar，再按 6b 传入 `--runs-root "
+        "results/runs_v2`。主矩阵训练与评估均在 `4b965875df837838caec9052f323ccc351ba2b68`"
+        "（tag `exp/v2`）完成，补调训练也在同一提交完成；补调评估在 `cfb6800158b35353ff344413af6118"
+        "05358627c` 完成，该提交与 `4b965875` 的 `src/`、`configs/`、`data/splits/` "
+        "完全一致，满足冻结训练语义等价（见 §4.2）。"
     )
     add("#### A.1 Windows PowerShell 完整复现流程（本报告实测操作系统）")
     ps_block = "\n".join(
@@ -1472,32 +1485,29 @@ def build_markdown(repo_root: Path = REPO_ROOT) -> str:
     add("**表 B1 主矩阵各组实际保存的配置超参数（读取自 config.yaml）**")
     add("\n".join(hyper_rows))
     add(
-        "**历史版本与归档索引说明**："
-        "（1）早期 v1 实验（2026-12-12 至 12-14）的轻量结果归档在 "
-        "`results/v1_archive/`，包含当时旧统计量副本 `cifar100_stats_v1.json`、各 run "
-        "的 `metrics.json` / `test_metrics.json` / `run_meta.json` / `train.log` / "
-        "`confusion.npy` 及归档 README。v1 存在两处已查明的实验设计缺陷：其一，"
-        "`make_splits.py` 将 pickle 的 `(N, 3072)`（按 R、G、B 各 1024 列连续排列）"
-        "错误地 `reshape(-1, 3)`，把相邻像素列混成伪 RGB 三元组导致三通道归一化均值"
-        "趋同；其二，旧版 ConvMixer 消融带有冗余并联 `pw` 分支且在 `out_proj` 之前"
-        "返回隐状态，导致 stage 1/2 模块参数比 HSM-SSD 高出 18.7%/30.5%，且两版 "
-        "reshape 统计只取了部分训练样本。发现后本文修复了代码、补充了通道顺序敏感"
-        "单元测试（R=255/G=128/B=0 常量图测试）并**完整重训了全部 18 个 v2 run**，"
-        "本报告所有正文表格、结论与图表均只使用 v2 结果，未混用任何 v1 权重或 v1 "
-        "统计量评估值。v1 权重文件仅保存在本机未入库目录，未进入 Git。"
-        "（2）大权重文件（`best.pt`、`last.pt`）与 `predictions.npz` 按 `.gitignore` "
-        "规则保存在本地 `results/runs_v2/` 和 `results/runs_lr_tuned_v2/`，不入 Git；"
-        "重新评估任意 run 即可按需再生成 `predictions.npz`（评估脚本自动产出）"
-        "或使用 `bench.py` 无需 logits 直接测速。"
-        "（3）逐类分析与误差分析的机器可读版本保存在 "
-        "`results/tables/error_analysis.json` 与 `summary.json`，效率全部 8 个 "
-        "`(batch, amp)` 组合的明细保存在 `results/tables/bench_all.json`。"
+        "**历史版本与文件归档位置**："
+        "（1）早期 v1 实验（2026-12-12 至 12-14）的轻量结果未收入提交包，完整保存在 "
+        "GitHub 仓库 `v1.0.3` 标签的 `results/v1_archive/` 下，包括旧归一化统计量副本 "
+        "`cifar100_stats_v1.json` 以及各 run 的指标、元数据、日志和混淆矩阵。v1 有两处"
+        "已查明的缺陷：旧 `make_splits.py` 把 `(N, 3072)`（按 R、G、B 各 1024 列排列）"
+        "错误 `reshape(-1, 3)` 成伪 RGB 三元组，使三通道归一化均值趋同；旧 ConvMixer "
+        "消融多了并联 `pw` 分支并在 `out_proj` 之前返回隐状态，模块参数比 HSM-SSD "
+        "高出 18.7% 和 30.5%。修复代码、补充通道顺序单元测试后，我们在 `exp/v2` 下重训"
+        "了全部 18 个 v2 run。正文数字只用 v2 结果，没有混用 v1 权重或统计量。"
+        "（2）模型权重 `best.pt`、`last.pt` 和预测文件 `predictions.npz` 按 `.gitignore` "
+        "规则不入 Git，也不在提交包内，只保存在训练时的本地 `results/runs_v2/` 和 "
+        "`results/runs_lr_tuned_v2/` 目录；重新评估对应 run 即可再生成 "
+        "`predictions.npz`，或直接用 `bench.py` 测速而无需读取 logits。"
+        "（3）逐类与误差分析结果（`results/tables/error_analysis.json`、`summary.json`）"
+        "和 8 组 `(batch, amp)` 效率明细（`results/tables/bench_all.json`）均在提交包 "
+        "`代码/results/tables/` 中，可直接查看。"
     )
     add(
-        "> 备注：本报告 DOCX 与 PDF 由同一 `paper/report.md` 经 "
-        "`scripts/build_report.py` 同源生成（PDF 直接采用 reportlab 排版嵌入字体"
-        "输出，封面保留课程模板边框与评分栏；在当前 WPS 接管 Word COM 但未安装其 "
-        "PDF 导出插件的本机环境下避免了自动化导出失败）。"
+        "> 备注：本报告 DOCX 与 PDF 由同一 Markdown 源稿经排版脚本同源生成，源稿"
+        "（`paper/report.md`）和排版脚本（`scripts/build_report_markdown.py`、"
+        "`scripts/build_report.py`）未收入提交包，位于 GitHub 仓库 `v1.0.3` 标签中。"
+        "提交包内附带的定稿文件位于 `报告/` 目录下（`麦俊荣-202425310816.pdf` 与同名 "
+        "`.docx`）。"
     )
 
     return "\n\n".join(blocks) + "\n"
