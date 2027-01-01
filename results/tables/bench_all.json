@@ -1,458 +1,602 @@
 {
   "resnet18": {
+    "model": "resnet18_cifar",
     "params_M": 11.22,
     "flops_M": 1110.9,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\resnet18\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 1.95,
-        "mean_ms": 2.04,
-        "std_ms": 0.33,
-        "img_per_s": 512.7
+        "median_ms": 2.53,
+        "mean_ms": 2.69,
+        "std_ms": 0.68,
+        "std_ddof": 1,
+        "img_per_s": 395.9
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 2.54,
-        "mean_ms": 2.67,
-        "std_ms": 0.52,
-        "img_per_s": 394.5
+        "median_ms": 2.53,
+        "mean_ms": 2.58,
+        "std_ms": 0.18,
+        "std_ddof": 1,
+        "img_per_s": 394.7
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 1.93,
-        "mean_ms": 2.04,
-        "std_ms": 0.24,
-        "img_per_s": 4154.2
+        "median_ms": 2.07,
+        "mean_ms": 2.16,
+        "std_ms": 0.31,
+        "std_ddof": 1,
+        "img_per_s": 3871.0
       },
       {
         "batch": 8,
         "amp": true,
         "median_ms": 2.72,
-        "mean_ms": 2.94,
-        "std_ms": 0.6,
-        "img_per_s": 2943.1
+        "mean_ms": 2.81,
+        "std_ms": 0.37,
+        "std_ddof": 1,
+        "img_per_s": 2939.6
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 4.96,
-        "mean_ms": 4.95,
+        "median_ms": 5.36,
+        "mean_ms": 5.32,
         "std_ms": 0.29,
-        "img_per_s": 6449.6
+        "std_ddof": 1,
+        "img_per_s": 5964.9
       },
       {
         "batch": 32,
         "amp": true,
-        "median_ms": 3.45,
-        "mean_ms": 3.57,
-        "std_ms": 0.76,
-        "img_per_s": 9272.5
+        "median_ms": 3.49,
+        "mean_ms": 3.5,
+        "std_ms": 0.36,
+        "std_ddof": 1,
+        "img_per_s": 9181.7
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 22.26,
-        "mean_ms": 22.18,
-        "std_ms": 0.59,
-        "img_per_s": 5749.5
+        "median_ms": 22.55,
+        "mean_ms": 22.49,
+        "std_ms": 0.52,
+        "std_ddof": 1,
+        "img_per_s": 5676.2
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 11.95,
-        "mean_ms": 11.93,
-        "std_ms": 0.33,
-        "img_per_s": 10711.2
+        "median_ms": 11.85,
+        "mean_ms": 11.81,
+        "std_ms": 0.34,
+        "std_ddof": 1,
+        "img_per_s": 10801.0
       }
     ],
     "peak_mem_MiB": {
-      "1": 60.8,
-      "8": 62.8,
-      "32": 91.4,
-      "128": 213.1
+      "1": 105.4,
+      "8": 107.4,
+      "32": 136.0,
+      "128": 257.7
+    },
+    "peak_mem_amp_MiB": {
+      "1": 123.6,
+      "8": 125.6,
+      "32": 127.7,
+      "128": 193.9
     }
   },
   "resnet18_w65": {
+    "model": "resnet18_cifar",
     "params_M": 4.73,
     "flops_M": 464.7,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\resnet18_w65\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 2.33,
-        "mean_ms": 2.52,
-        "std_ms": 0.62,
-        "img_per_s": 430.1
+        "median_ms": 2.16,
+        "mean_ms": 2.17,
+        "std_ms": 0.22,
+        "std_ddof": 1,
+        "img_per_s": 464.0
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 2.61,
-        "mean_ms": 2.79,
-        "std_ms": 0.67,
-        "img_per_s": 383.1
+        "median_ms": 2.69,
+        "mean_ms": 2.7,
+        "std_ms": 0.29,
+        "std_ddof": 1,
+        "img_per_s": 371.4
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 2.4,
-        "mean_ms": 2.43,
-        "std_ms": 0.14,
-        "img_per_s": 3334.1
+        "median_ms": 1.96,
+        "mean_ms": 1.96,
+        "std_ms": 0.28,
+        "std_ddof": 1,
+        "img_per_s": 4082.4
       },
       {
         "batch": 8,
         "amp": true,
-        "median_ms": 3.03,
-        "mean_ms": 3.27,
-        "std_ms": 0.74,
-        "img_per_s": 2638.0
+        "median_ms": 2.54,
+        "mean_ms": 2.55,
+        "std_ms": 0.28,
+        "std_ddof": 1,
+        "img_per_s": 3149.5
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 3.71,
-        "mean_ms": 3.67,
+        "median_ms": 3.94,
+        "mean_ms": 3.88,
+        "std_ms": 0.33,
+        "std_ddof": 1,
+        "img_per_s": 8117.2
+      },
+      {
+        "batch": 32,
+        "amp": true,
+        "median_ms": 3.15,
+        "mean_ms": 3.2,
         "std_ms": 0.38,
-        "img_per_s": 8615.4
-      },
-      {
-        "batch": 32,
-        "amp": true,
-        "median_ms": 3.01,
-        "mean_ms": 3.16,
-        "std_ms": 0.67,
-        "img_per_s": 10621.7
+        "std_ddof": 1,
+        "img_per_s": 10147.5
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 20.2,
-        "mean_ms": 20.4,
-        "std_ms": 0.79,
-        "img_per_s": 6336.1
+        "median_ms": 20.6,
+        "mean_ms": 20.65,
+        "std_ms": 1.2,
+        "std_ddof": 1,
+        "img_per_s": 6212.1
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 8.21,
-        "mean_ms": 8.27,
-        "std_ms": 0.5,
-        "img_per_s": 15597.3
+        "median_ms": 7.99,
+        "mean_ms": 8.05,
+        "std_ms": 0.4,
+        "std_ddof": 1,
+        "img_per_s": 16016.2
       }
     ],
     "peak_mem_MiB": {
-      "1": 31.2,
-      "8": 33.9,
-      "32": 54.1,
-      "128": 226.3
+      "1": 49.3,
+      "8": 52.4,
+      "32": 71.3,
+      "128": 244.4
+    },
+    "peak_mem_amp_MiB": {
+      "1": 56.3,
+      "8": 57.1,
+      "32": 62.5,
+      "128": 112.0
     }
   },
   "evim_m1": {
+    "model": "efficientvim_m1",
     "params_M": 5.75,
     "flops_M": 145.0,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\evim_m1\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 11.38,
-        "mean_ms": 11.97,
-        "std_ms": 2.31,
-        "img_per_s": 87.9
+        "median_ms": 8.59,
+        "mean_ms": 8.7,
+        "std_ms": 1.51,
+        "std_ddof": 1,
+        "img_per_s": 116.4
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 12.6,
-        "mean_ms": 13.68,
-        "std_ms": 2.87,
-        "img_per_s": 79.4
+        "median_ms": 11.96,
+        "mean_ms": 12.3,
+        "std_ms": 1.74,
+        "std_ddof": 1,
+        "img_per_s": 83.6
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 10.33,
-        "mean_ms": 10.97,
-        "std_ms": 2.26,
-        "img_per_s": 774.6
+        "median_ms": 9.07,
+        "mean_ms": 9.05,
+        "std_ms": 0.54,
+        "std_ddof": 1,
+        "img_per_s": 882.5
       },
       {
         "batch": 8,
         "amp": true,
-        "median_ms": 14.26,
-        "mean_ms": 14.81,
-        "std_ms": 3.06,
-        "img_per_s": 561.0
+        "median_ms": 11.37,
+        "mean_ms": 11.51,
+        "std_ms": 0.71,
+        "std_ddof": 1,
+        "img_per_s": 703.6
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 10.62,
-        "mean_ms": 10.81,
-        "std_ms": 1.32,
-        "img_per_s": 3012.5
+        "median_ms": 9.33,
+        "mean_ms": 9.42,
+        "std_ms": 0.75,
+        "std_ddof": 1,
+        "img_per_s": 3429.7
       },
       {
         "batch": 32,
         "amp": true,
-        "median_ms": 13.09,
-        "mean_ms": 14.8,
-        "std_ms": 3.59,
-        "img_per_s": 2444.7
+        "median_ms": 11.61,
+        "mean_ms": 11.88,
+        "std_ms": 1.27,
+        "std_ddof": 1,
+        "img_per_s": 2755.1
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 12.49,
-        "mean_ms": 13.59,
-        "std_ms": 2.56,
-        "img_per_s": 10246.9
+        "median_ms": 11.43,
+        "mean_ms": 11.42,
+        "std_ms": 0.7,
+        "std_ddof": 1,
+        "img_per_s": 11202.1
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 15.5,
-        "mean_ms": 15.76,
-        "std_ms": 1.9,
-        "img_per_s": 8260.5
+        "median_ms": 12.06,
+        "mean_ms": 12.43,
+        "std_ms": 1.55,
+        "std_ddof": 1,
+        "img_per_s": 10611.2
       }
     ],
     "peak_mem_MiB": {
-      "1": 31.3,
-      "8": 34.3,
-      "32": 46.4,
-      "128": 96.7
+      "1": 53.4,
+      "8": 56.4,
+      "32": 68.5,
+      "128": 118.5
+    },
+    "peak_mem_amp_MiB": {
+      "1": 64.3,
+      "8": 64.4,
+      "32": 65.5,
+      "128": 95.8
     }
   },
   "evim_m1_ablate_hsm": {
-    "params_M": 5.99,
-    "flops_M": 136.3,
+    "model": "efficientvim_m1",
+    "params_M": 5.75,
+    "flops_M": 171.0,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\evim_m1_ablate_hsm\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 9.43,
-        "mean_ms": 10.09,
-        "std_ms": 1.83,
-        "img_per_s": 106.1
+        "median_ms": 9.39,
+        "mean_ms": 9.62,
+        "std_ms": 1.21,
+        "std_ddof": 1,
+        "img_per_s": 106.5
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 13.79,
-        "mean_ms": 15.41,
-        "std_ms": 3.87,
-        "img_per_s": 72.5
+        "median_ms": 11.26,
+        "mean_ms": 11.42,
+        "std_ms": 1.06,
+        "std_ddof": 1,
+        "img_per_s": 88.8
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 10.21,
-        "mean_ms": 10.97,
-        "std_ms": 2.37,
-        "img_per_s": 783.7
+        "median_ms": 8.3,
+        "mean_ms": 8.37,
+        "std_ms": 0.38,
+        "std_ddof": 1,
+        "img_per_s": 963.3
       },
       {
         "batch": 8,
         "amp": true,
-        "median_ms": 11.34,
-        "mean_ms": 12.18,
-        "std_ms": 1.99,
-        "img_per_s": 705.7
+        "median_ms": 10.25,
+        "mean_ms": 10.33,
+        "std_ms": 0.53,
+        "std_ddof": 1,
+        "img_per_s": 780.7
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 9.2,
-        "mean_ms": 9.72,
-        "std_ms": 1.79,
-        "img_per_s": 3477.5
+        "median_ms": 8.4,
+        "mean_ms": 8.57,
+        "std_ms": 0.66,
+        "std_ddof": 1,
+        "img_per_s": 3808.1
       },
       {
         "batch": 32,
         "amp": true,
-        "median_ms": 11.64,
-        "mean_ms": 12.21,
-        "std_ms": 1.78,
-        "img_per_s": 2749.5
+        "median_ms": 10.8,
+        "mean_ms": 10.95,
+        "std_ms": 0.92,
+        "std_ddof": 1,
+        "img_per_s": 2964.0
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 10.11,
-        "mean_ms": 10.59,
-        "std_ms": 1.46,
-        "img_per_s": 12665.6
+        "median_ms": 12.03,
+        "mean_ms": 12.06,
+        "std_ms": 0.34,
+        "std_ddof": 1,
+        "img_per_s": 10643.1
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 12.55,
-        "mean_ms": 13.41,
-        "std_ms": 2.22,
-        "img_per_s": 10200.3
+        "median_ms": 11.79,
+        "mean_ms": 11.88,
+        "std_ms": 0.77,
+        "std_ddof": 1,
+        "img_per_s": 10856.4
       }
     ],
     "peak_mem_MiB": {
-      "1": 32.2,
-      "8": 35.5,
-      "32": 48.5,
-      "128": 101.6
+      "1": 53.4,
+      "8": 56.4,
+      "32": 68.5,
+      "128": 117.9
+    },
+    "peak_mem_amp_MiB": {
+      "1": 64.3,
+      "8": 64.4,
+      "32": 65.5,
+      "128": 94.3
     }
   },
   "mobilenetv3": {
+    "model": "mobilenetv3_small_cifar",
     "params_M": 1.62,
     "flops_M": 11.2,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\mobilenetv3\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 5.62,
-        "mean_ms": 6.16,
-        "std_ms": 1.4,
-        "img_per_s": 178.0
+        "median_ms": 4.16,
+        "mean_ms": 4.19,
+        "std_ms": 0.59,
+        "std_ddof": 1,
+        "img_per_s": 240.5
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 7.55,
-        "mean_ms": 7.94,
-        "std_ms": 1.15,
-        "img_per_s": 132.5
+        "median_ms": 5.05,
+        "mean_ms": 5.14,
+        "std_ms": 0.34,
+        "std_ddof": 1,
+        "img_per_s": 197.9
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 5.63,
-        "mean_ms": 6.0,
-        "std_ms": 1.02,
-        "img_per_s": 1421.2
+        "median_ms": 3.98,
+        "mean_ms": 4.01,
+        "std_ms": 0.25,
+        "std_ddof": 1,
+        "img_per_s": 2011.3
       },
       {
         "batch": 8,
         "amp": true,
-        "median_ms": 7.34,
-        "mean_ms": 7.83,
-        "std_ms": 1.3,
-        "img_per_s": 1089.8
+        "median_ms": 5.25,
+        "mean_ms": 5.32,
+        "std_ms": 0.39,
+        "std_ddof": 1,
+        "img_per_s": 1523.6
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 5.01,
-        "mean_ms": 5.61,
-        "std_ms": 1.21,
-        "img_per_s": 6387.0
+        "median_ms": 4.32,
+        "mean_ms": 4.3,
+        "std_ms": 0.48,
+        "std_ddof": 1,
+        "img_per_s": 7401.8
       },
       {
         "batch": 32,
         "amp": true,
-        "median_ms": 6.98,
-        "mean_ms": 7.53,
-        "std_ms": 1.57,
-        "img_per_s": 4583.7
+        "median_ms": 5.72,
+        "mean_ms": 6.21,
+        "std_ms": 1.5,
+        "std_ddof": 1,
+        "img_per_s": 5591.8
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 5.62,
-        "mean_ms": 5.78,
-        "std_ms": 0.84,
-        "img_per_s": 22784.7
+        "median_ms": 4.17,
+        "mean_ms": 4.19,
+        "std_ms": 0.35,
+        "std_ddof": 1,
+        "img_per_s": 30717.2
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 6.01,
-        "mean_ms": 6.27,
-        "std_ms": 0.91,
-        "img_per_s": 21283.7
+        "median_ms": 5.39,
+        "mean_ms": 5.56,
+        "std_ms": 0.62,
+        "std_ddof": 1,
+        "img_per_s": 23755.4
       }
     ],
     "peak_mem_MiB": {
-      "1": 16.1,
-      "8": 16.9,
-      "32": 22.9,
-      "128": 44.5
+      "1": 22.3,
+      "8": 23.2,
+      "32": 29.2,
+      "128": 50.8
+    },
+    "peak_mem_amp_MiB": {
+      "1": 25.4,
+      "8": 25.5,
+      "32": 26.0,
+      "128": 37.6
     }
   },
   "mobilenetv3_large": {
+    "model": "mobilenetv3_large_cifar",
     "params_M": 4.33,
     "flops_M": 40.4,
+    "flops_convention": "FlopCounterMode single-sample forward (MAC=2 FLOPs)",
+    "input_size": 32,
+    "iters": 300,
+    "warmup": 100,
+    "checkpoint_loaded": true,
+    "weights_source": "results\\runs_v2\\mobilenetv3_large\\seed0\\best.pt",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.7.1+cu118",
     "latency": [
       {
         "batch": 1,
         "amp": false,
-        "median_ms": 5.03,
-        "mean_ms": 5.13,
-        "std_ms": 0.56,
-        "img_per_s": 198.7
+        "median_ms": 5.08,
+        "mean_ms": 5.1,
+        "std_ms": 0.39,
+        "std_ddof": 1,
+        "img_per_s": 197.0
       },
       {
         "batch": 1,
         "amp": true,
-        "median_ms": 6.89,
-        "mean_ms": 6.99,
-        "std_ms": 0.69,
-        "img_per_s": 145.2
+        "median_ms": 6.13,
+        "mean_ms": 6.42,
+        "std_ms": 1.08,
+        "std_ddof": 1,
+        "img_per_s": 163.2
       },
       {
         "batch": 8,
         "amp": false,
-        "median_ms": 5.43,
-        "mean_ms": 5.54,
-        "std_ms": 0.65,
-        "img_per_s": 1473.0
+        "median_ms": 4.83,
+        "mean_ms": 4.86,
+        "std_ms": 0.35,
+        "std_ddof": 1,
+        "img_per_s": 1655.4
       },
       {
         "batch": 8,
         "amp": true,
-        "median_ms": 6.56,
-        "mean_ms": 6.77,
-        "std_ms": 0.64,
-        "img_per_s": 1218.7
+        "median_ms": 6.29,
+        "mean_ms": 6.52,
+        "std_ms": 0.91,
+        "std_ddof": 1,
+        "img_per_s": 1271.4
       },
       {
         "batch": 32,
         "amp": false,
-        "median_ms": 5.98,
-        "mean_ms": 6.57,
-        "std_ms": 1.7,
-        "img_per_s": 5355.2
+        "median_ms": 4.89,
+        "mean_ms": 4.92,
+        "std_ms": 0.27,
+        "std_ddof": 1,
+        "img_per_s": 6548.9
       },
       {
         "batch": 32,
         "amp": true,
-        "median_ms": 6.94,
-        "mean_ms": 7.93,
-        "std_ms": 2.33,
-        "img_per_s": 4612.4
+        "median_ms": 6.76,
+        "mean_ms": 6.89,
+        "std_ms": 0.75,
+        "std_ddof": 1,
+        "img_per_s": 4734.7
       },
       {
         "batch": 128,
         "amp": false,
-        "median_ms": 7.11,
-        "mean_ms": 7.25,
-        "std_ms": 0.63,
-        "img_per_s": 18001.4
+        "median_ms": 6.99,
+        "mean_ms": 7.11,
+        "std_ms": 0.55,
+        "std_ddof": 1,
+        "img_per_s": 18307.8
       },
       {
         "batch": 128,
         "amp": true,
-        "median_ms": 6.78,
-        "mean_ms": 6.95,
-        "std_ms": 0.73,
-        "img_per_s": 18877.1
+        "median_ms": 6.64,
+        "mean_ms": 6.68,
+        "std_ms": 0.3,
+        "std_ddof": 1,
+        "img_per_s": 19283.8
       }
     ],
     "peak_mem_MiB": {
-      "1": 25.8,
-      "8": 30.8,
-      "32": 45.5,
-      "128": 106.3
+      "1": 42.5,
+      "8": 47.5,
+      "32": 62.2,
+      "128": 123.0
+    },
+    "peak_mem_amp_MiB": {
+      "1": 51.3,
+      "8": 51.4,
+      "32": 52.2,
+      "128": 83.3
     }
   }
 }

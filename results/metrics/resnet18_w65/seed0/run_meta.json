@@ -1,0 +1,11 @@
+{
+  "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+  "command": "python -m evim.cli train --config configs/cifar100_resnet18_w65.yaml --seed 0",
+  "python": "3.13.9",
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "cudnn": 90100,
+  "amp": true,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "seed": 0
+}

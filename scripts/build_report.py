@@ -43,7 +43,6 @@ from reportlab.platypus import (
     PageBreak,
     PageTemplate,
     Paragraph,
-    Preformatted,
     Spacer,
     Table,
     TableStyle,
@@ -210,12 +209,18 @@ def _parse_table_rows(block_lines: list[str]) -> list[list[str]]:
 
 
 def _col_widths(rows: list[list[str]], avail: float) -> list[float]:
-    """Compute proportional column widths from display text lengths."""
+    """Compute smoothed proportional column widths from text lengths."""
     ncols = len(rows[0])
     weights = []
     for ci in range(ncols):
-        max_w = max(display_width(r[ci].replace("**", "")) for r in rows)
-        weights.append(max(5.0, min(float(max_w), 44.0)))
+        body_ws = [
+            display_width(r[ci].replace("**", "")) for r in rows[1:]
+        ] or [display_width(rows[0][ci])]
+        max_w = max(body_ws)
+        header_w = display_width(rows[0][ci].replace("**", ""))
+        raw = max(4.0, min(float(max(max_w, min(header_w, 16))), 28.0))
+        weights.append(raw**0.5)
+    weights[0] *= 1.35
     total = sum(weights)
     return [avail * w / total for w in weights]
 
@@ -246,7 +251,7 @@ def add_table_docx(doc: Any, block_lines: list[str], avail_cm: float) -> None:
             if ri == 0:
                 set_shading_docx(cell._tc, "D9E2F3")
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            add_inline_runs_docx(p, val, size_pt=8.5)
+            add_inline_runs_docx(p, val, size_pt=7.5 if ncols >= 8 else 8.5)
             if ri == 0:
                 for run in p.runs:
                     run.bold = True
@@ -504,13 +509,14 @@ def md_inline_to_pdf(text: str) -> str:
         if not part:
             continue
         if part.startswith("**") and part.endswith("**") and len(part) > 4:
-            out.append(f"<b>{_mix_fonts_segment(part[2:-2])}</b>")
+            inner_b = part[2:-2].replace("`", "")
+            out.append(f"<b>{_mix_fonts_segment(inner_b)}</b>")
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
             inner = escape(part[1:-1])
             out.append(f'<font name="SimSun">{inner}</font>')
         else:
             out.append(_mix_fonts_segment(part.replace("**", "")))
-    return "".join(out)
+    return "".join(out).replace("`", "")
 
 
 def extract_logo_image(template_path: Path, tmp_dir: Path) -> Path:
@@ -710,19 +716,17 @@ def build_pdf(markdown_path: Path, template_path: Path, out_pdf: Path) -> Path:
         spaceBefore=3,
         spaceAfter=8,
     )
-    st_code = ParagraphStyle(
-        "code",
-        fontName="SimSun",
-        fontSize=8.2,
-        leading=11.5,
-        leftIndent=8,
-        backColor=colors.HexColor("#F4F4F4"),
-    )
     st_cell = ParagraphStyle(
         "cell", fontName="SimSun", fontSize=8.5, leading=12
     )
     st_cell_h = ParagraphStyle(
         "cellh", parent=st_cell, fontName="SimHei", alignment=TA_CENTER
+    )
+    st_cell_sm = ParagraphStyle(
+        "cellsm", fontName="SimSun", fontSize=7.5, leading=10
+    )
+    st_cell_h_sm = ParagraphStyle(
+        "cellhsm", parent=st_cell_sm, fontName="SimHei", alignment=TA_CENTER
     )
 
     with tempfile_dir() as tmp_dir:
@@ -761,29 +765,24 @@ def build_pdf(markdown_path: Path, template_path: Path, out_pdf: Path) -> Path:
                     code_lines.append(lines[i])
                     i += 1
                 i += 1
-                block = Preformatted("\n".join(code_lines), st_code)
-                t = Table([[block]], colWidths=[avail_w - 4])
-                t.setStyle(
-                    TableStyle(
-                        [
-                            (
-                                "BACKGROUND",
-                                (0, 0),
-                                (-1, -1),
-                                colors.HexColor("#F4F4F4"),
-                            ),
-                            (
-                                "BOX",
-                                (0, 0),
-                                (-1, -1),
-                                0.4,
-                                colors.HexColor("#CCCCCC"),
-                            ),
-                        ]
-                    )
+                # Render code lines as consecutive shaded paragraphs: uniform
+                # background, no split-box seams, and natural page breaking.
+                st_code_line = ParagraphStyle(
+                    "codeline",
+                    fontName="SimSun",
+                    fontSize=8.5,
+                    leading=11.8,
+                    leftIndent=6,
+                    rightIndent=6,
+                    spaceBefore=0,
+                    spaceAfter=0,
+                    backColor=colors.HexColor("#F4F4F4"),
                 )
-                story.append(t)
-                story.append(Spacer(1, 5))
+                story.append(Spacer(1, 4))
+                for cl in code_lines:
+                    txt = escape(cl) if cl.strip() else "&nbsp;"
+                    story.append(Paragraph(txt, st_code_line))
+                story.append(Spacer(1, 6))
                 continue
             if stripped.startswith("|"):
                 block = []
@@ -793,11 +792,17 @@ def build_pdf(markdown_path: Path, template_path: Path, out_pdf: Path) -> Path:
                 rows = _parse_table_rows(block)
                 if rows:
                     widths = _col_widths(rows, avail_w)
+                    ncols = len(rows[0])
+                    cs, chs = (
+                        (st_cell_sm, st_cell_h_sm)
+                        if ncols >= 8
+                        else (st_cell, st_cell_h)
+                    )
                     data = [
                         [
                             Paragraph(
                                 md_inline_to_pdf(c),
-                                st_cell_h if ri == 0 else st_cell,
+                                chs if ri == 0 else cs,
                             )
                             for c in row
                         ]

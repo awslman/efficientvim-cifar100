@@ -1,0 +1,4 @@
+model,main_lr,main_test_mean_pct,main_test_std_pct,tuned_lr,tuned_test_mean_pct,tuned_test_std_pct,at_grid_boundary,reused_main
+evim_m1,0.001,60.0733,0.5755,0.002,63.0867,0.9039,True,False
+resnet18,0.001,75.6767,0.2417,0.0003,75.05,0.1929,True,False
+mobilenetv3,0.001,48.89,1.5463,0.002,51.9533,1.3054,True,False

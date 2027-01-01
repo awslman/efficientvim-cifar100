@@ -1,0 +1,260 @@
+{
+  "runs_root": "results/runs_v2",
+  "num_runs": 18,
+  "num_files": 108,
+  "total_bytes": 2119983,
+  "runs": [
+    {
+      "exp": "resnet18",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.7571,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "resnet18",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.759,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "resnet18",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.7542,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "resnet18_w65",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.7319,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "resnet18_w65",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.7371,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "resnet18_w65",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.7305,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.5992,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.5959,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.6071,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1_ablate_hsm",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.5983,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1_ablate_hsm",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.6025,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "evim_m1_ablate_hsm",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.6064,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.4759,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.506,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.4848,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3_large",
+      "seed": 0,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.5766,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3_large",
+      "seed": 1,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.5647,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    },
+    {
+      "exp": "mobilenetv3_large",
+      "seed": 2,
+      "commit": "4b965875df837838caec9052f323ccc351ba2b68",
+      "test_acc": 0.561,
+      "files": [
+        "config.yaml",
+        "metrics.json",
+        "test_metrics.json",
+        "run_meta.json",
+        "train.log",
+        "confusion.npy"
+      ]
+    }
+  ]
+}

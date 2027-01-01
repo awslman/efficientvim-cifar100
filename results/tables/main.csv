@@ -1,0 +1,7 @@
+key,label,n,test_mean_pct,test_std_pct,val_mean_pct,val_std_pct,lr
+resnet18,ResNet-18,3,75.6767,0.2417,76.3467,0.4500,0.001
+resnet18_w65,ResNet-18 w0.65,3,73.3167,0.3478,73.6800,0.3305,0.001
+evim_m1,EfficientViM-M1,3,60.0733,0.5755,60.4133,0.5829,0.001
+evim_m1_ablate_hsm,EfficientViM (ConvMixer 消融),3,60.2400,0.4051,61.0600,0.8908,0.001
+mobilenetv3,MobileNetV3-S,3,48.8900,1.5463,50.4000,1.1114,0.001
+mobilenetv3_large,MobileNetV3-L,3,56.7433,0.8151,56.8867,1.4672,0.001

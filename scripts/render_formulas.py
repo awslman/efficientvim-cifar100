@@ -28,7 +28,7 @@ FORMULAS: dict[str, str] = {
         r" A = \mathrm{softmax}(dt + A_{\mathrm{param}})$"
     ),
     "formula_hsm_state": (
-        r"$H_{\mathrm{state}} = u\,(A \odot B)^{\top},\quad"
+        r"$H_{\mathrm{state}} = u\,(A \odot \mathcal{B})^{\top},\quad"
         r" (\hat{h},\, z) = \mathrm{split}(W_{hz}\, H_{\mathrm{state}})$"
     ),
     "formula_hsm_out": (
